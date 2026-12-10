@@ -230,7 +230,7 @@ nav.bottom button.on .i{filter:none;opacity:1}
 </div></nav>
 <div class="scrim" id="scrim" onclick="cerrar()"></div>
 <section class="sheet" id="sheet"><div class="in" id="ficha"></div></section>
-<input type="file" id="archivo" accept=".json,application/json" class="hidden">
+<input type="file" id="archivo" class="hidden">
 <div class="toast hidden" id="toast"></div>
 
 <script src="vendor/leaflet/leaflet.js"></script>
@@ -326,7 +326,7 @@ function pintarVacio(){
     <ol class="pasos">
       <li>En el computador: <b>Mis remates → 📱 Para el celular</b>.</li>
       <li>Pasa el archivo al teléfono: WhatsApp a ti mismo, Google Drive o cable.</li>
-      <li>Aquí, toca <b>Abrir archivo</b> y elígelo.</li>
+      <li>En WhatsApp abre el archivo, toca <b>⋮ → Compartir</b> y elige <b>Remates</b>. O aquí toca <b>Abrir archivo</b> y búscalo en <b>Descargas</b>.</li>
     </ol>
     <div class="seguro"><span>🔒</span><span>Los remates, tus favoritos y tus notas se guardan <b>solo en este teléfono</b>. La app no tiene cuentas ni envía tus datos a ningún servidor. El archivo no trae nombres de las partes del proceso.</span></div>
   </div>`;
@@ -556,18 +556,28 @@ async function borrarTodo(){ if(!confirm('¿Borrar los remates, favoritos y nota
   await DB.borrarTodo(); S.datos=[]; S.meta=null; S.favs={}; S.notas={}; S.chk={}; toast('Listo, se borró todo'); ir('lista'); }
 
 /* ---------------- abrir el archivo ---------------- */
-$('archivo').addEventListener('change',async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
-  try{ const j=JSON.parse(await f.text());
+async function cargarArchivo(f){
+  try{ let j; try{ j=JSON.parse(await f.text()); }catch(e){ throw new Error('Ese archivo no es el de remates. Busca el que se llama "Remates … .json".'); }
     if(j.formato!=='remates-movil'||!Array.isArray(j.remates)) throw new Error('Este no es un archivo "Para el celular" del programa de remates.');
     S.datos=j.remates; S.meta={generado:j.generado,etiqueta:j.etiqueta,version:j.version};
     await DB.set('datos',{remates:j.remates,meta:S.meta}); toast(`${j.remates.length} remates cargados`); S.chip='todos'; S.ciudad=''; ir('lista');
-  }catch(err){ alert(err.message||'No se pudo leer el archivo'); } });
+  }catch(err){ alert(err.message||'No se pudo leer el archivo'); } }
+$('archivo').addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(f) cargarArchivo(f); });
+
+// Desde WhatsApp, Drive o Archivos: "Compartir → Remates" (la app instalada aparece en la lista para compartir)
+async function recibirCompartido(){
+  if(!/[?&]compartido=1/.test(location.search)||!('caches' in window)) return;
+  history.replaceState(null,'',location.pathname);
+  try{ const c=await caches.open('remates-compartido'); const r=await c.match('archivo'); await c.delete('archivo');
+    if(r){ const b=await r.blob(); await cargarArchivo(new File([b],'remates.json')); } else toast('No llegó el archivo compartido'); }
+  catch(e){ toast('No se pudo abrir el archivo compartido'); } }
 
 (async function iniciar(){
   const d=await DB.get('datos'); const p=await DB.get('personal');
   if(d&&Array.isArray(d.remates)){ S.datos=d.remates; S.meta=d.meta; }
   if(p){ S.favs=p.favs||{}; S.notas=p.notas||{}; S.chk=p.chk||{}; }
   ir('lista');
+  recibirCompartido();
   if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>

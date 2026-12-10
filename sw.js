@@ -1,16 +1,28 @@
 /* Funciona sin internet: guarda la app (no tus datos: esos viven en IndexedDB) y las calles del mapa que ya viste. */
-const VERSION = 'remates-v1';
+const VERSION = 'remates-v2';
 const APP = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './vendor/leaflet/leaflet.js', './vendor/leaflet/leaflet.css'];
 const MAPA = 'remates-mapa';
 
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(APP)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && k !== MAPA).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION && k !== MAPA && k !== 'remates-compartido').map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
+  // "Compartir → Remates" desde WhatsApp/Drive: el archivo llega aquí, se guarda un momento y la app lo abre
+  if (e.request.method === 'POST' && url.pathname.endsWith('/compartir')) {
+    e.respondWith((async () => {
+      try {
+        const datos = await e.request.formData();
+        const f = datos.get('archivo');
+        if (f) await (await caches.open('remates-compartido')).put('archivo', new Response(f));
+      } catch (err) {}
+      return Response.redirect(new URL('./?compartido=1', self.registration.scope).href, 303);
+    })());
+    return;
+  }
   if (e.request.method !== 'GET') return;
   if (url.hostname.endsWith('tile.openstreetmap.org')) {          // calles del mapa: se guardan las que ya viste (máx. 1500)
     e.respondWith(caches.open(MAPA).then(async c => {
