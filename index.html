@@ -174,6 +174,7 @@ nav.bottom button.on .i{filter:none;opacity:1}
 .km{font-weight:700;color:var(--acTx)}
 
 /* ajustes */
+.dias.pas{color:var(--mu,#8a93a6);font-weight:600}
 .opt .acc{display:flex;gap:6px;flex-shrink:0;margin-left:10px}
 .opt.arch.on{background:color-mix(in srgb,var(--ac,#3b82f6) 8%,transparent)}
 .opt{display:flex;justify-content:space-between;align-items:center;padding:14px 13px;border-bottom:1px solid var(--bd);font-size:14.5px}
@@ -353,6 +354,7 @@ function toast(t){ const e=$('toast'); e.textContent=t; e.classList.remove('hidd
 function fechaDe(r){ const m=String(r.fecha||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m?new Date(+m[3],+m[2]-1,+m[1]):null; }
 function dias(r){ const f=fechaDe(r); if(!f) return null; const h=new Date(); h.setHours(0,0,0,0); return Math.round((f-h)/864e5); }
 function cuando(r){ if(r.susp) return '<span class="urg">Suspendido</span>'; const d=dias(r); if(d===null) return 'sin fecha';
+  if(d<0) return `<span class="dias pas">ya pasó (hace ${-d===1?'1 día':-d+' días'})</span>`;
   const t=d===0?'hoy':d===1?'mañana':'en '+d+' días'; return `<span class="dias ${d<=7?'urg':''}">${t}</span>`; }
 function fechaCorta(r){ const f=fechaDe(r); return f?f.toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric'}).replace('.',''):'Sin fecha'; }
 function ciudad(r){ let c=String(r.muni||'').replace(/\s+D\.?\s?C\.?$/i,'').trim(); const k=sinT(c).toUpperCase(); if(ACENTOS[k]) return ACENTOS[k];
@@ -374,12 +376,14 @@ function alertaBase(r){
 function distKm(a,b,c,d){ const R=6371,t=x=>x*Math.PI/180; const h=Math.sin(t(c-a)/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(t(d-b)/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
 
 /* ---------------- filtros ---------------- */
-const CHIPS=[['todos','Todos'],['buenas','⭐ Buenas'],['semana','⏰ Esta semana'],['facil','🟢 Fácil'],['audiencia','🎥 Con enlace'],['susp','⏸ Suspendidos']];
+const CHIPS=[['todos','Todos'],['buenas','⭐ Buenas'],['semana','⏰ Esta semana'],['facil','🟢 Fácil'],['audiencia','🎥 Con enlace'],['susp','⏸ Suspendidos'],['pasados','🕘 Ya pasaron']];
 function cumple(r,c){ const d=dias(r);
   return c==='todos'||(c==='buenas'&&(r.rec==='[COMPRAR]'||r.rec==='[COMPRAR-DD]'))||(c==='semana'&&d!==null&&d>=0&&d<=7)
-    ||(c==='facil'&&r.comp==='Baja')||(c==='audiencia'&&r.aud)||(c==='susp'&&r.susp); }
-function filtrar(lista,chip){ const q=sinT(S.q).trim();
-  return lista.filter(r=>cumple(r,chip||S.chip)&&(!S.ciudad||ciudad(r)===S.ciudad)
+    ||(c==='facil'&&r.comp==='Baja')||(c==='audiencia'&&r.aud)||(c==='susp'&&r.susp)||(c==='pasados'&&d!==null&&d<0); }
+// Los remates cuya fecha ya pasó no salen en la lista ni en el mapa (solo en "🕘 Ya pasaron" y en Favoritos)
+const pasado=r=>{ const d=dias(r); return d!==null&&d<0; };
+function filtrar(lista,chip){ const q=sinT(S.q).trim(); const c=chip||S.chip;
+  return lista.filter(r=>cumple(r,c)&&(c==='pasados'||!pasado(r))&&(!S.ciudad||ciudad(r)===S.ciudad)
     &&(!q||sinT([r.tit,r.dir,r.barrio,r.muni,r.juz,r.mat,r.rad,r.cod].join(' ')).includes(q))); }
 function ordenar(l){ const k=S.orden; const v=r=>k==='score'?-(r.score||0):k==='fecha'?(fechaDe(r)||new Date(2999,0)).getTime():k==='barato'?(r.post||r.aval||9e15):k==='desc'?-(r.desc||-999):0;
   return l.slice().sort((a,b)=>v(a)-v(b)); }
@@ -610,7 +614,7 @@ async function pintarCerca(){
     <p>La app usa tu ubicación solo en este teléfono para ordenar los remates por distancia. No se envía a ningún lado.</p>
     <button class="btn" onclick="usarUbicacion()">Usar mi ubicación</button></div>`; return; }
   const precisa=r=>/^Exacta|1-2 cuadras|conjunto/i.test(r.prec||'');
-  const l=S.datos.filter(r=>r.lat!=null&&precisa(r)).map(r=>({r,km:distKm(S.pos[0],S.pos[1],r.lat,r.lon)})).filter(x=>x.km<=S.radio).sort((a,b)=>a.km-b.km);
+  const l=S.datos.filter(r=>r.lat!=null&&precisa(r)&&!pasado(r)).map(r=>({r,km:distKm(S.pos[0],S.pos[1],r.lat,r.lon)})).filter(x=>x.km<=S.radio).sort((a,b)=>a.km-b.km);
   cabecera('Cerca de mí',`${l.length} remates a menos de ${S.radio} km`);
   const aprox=S.datos.filter(r=>r.lat!=null&&!precisa(r)&&distKm(S.pos[0],S.pos[1],r.lat,r.lon)<=S.radio).length;
   $('vista').innerHTML=`<div class="radios">${[2,5,10,25,50].map(k=>`<button class="chip ${S.radio===k?'on':''}" onclick="S.radio=${k};pintarCerca()">${k} km</button>`).join('')}</div>

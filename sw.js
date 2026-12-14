@@ -1,5 +1,5 @@
 /* Funciona sin internet: guarda la app (no tus datos: esos viven en IndexedDB) y las calles del mapa que ya viste. */
-const VERSION = 'remates-v4';
+const VERSION = 'remates-v5';
 const APP = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png',
   './vendor/leaflet/leaflet.js', './vendor/leaflet/leaflet.css'];
 const MAPA = 'remates-mapa';
