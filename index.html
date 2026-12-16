@@ -173,6 +173,13 @@ nav.bottom button.on .i{filter:none;opacity:1}
 .radios{display:flex;gap:8px;margin:8px 0 10px}
 .km{font-weight:700;color:var(--acTx)}
 
+.hoja-fondo{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:3000;display:flex;align-items:flex-end;justify-content:center}
+.hoja{background:var(--card);border:1px solid var(--bd2);border-radius:18px 18px 0 0;padding:18px var(--gut) calc(18px + env(safe-area-inset-bottom));width:100%;max-width:var(--ancho);max-height:92vh;overflow:auto}
+.hoja h3{font-size:18px;margin-bottom:4px}.hoja .dim{color:var(--mu)}
+.rec-ops{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rec-op{display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--bd);border-radius:11px;padding:10px;font-size:14px}
+.rec-op input[type=checkbox]{width:18px;height:18px;accent-color:var(--ac);flex:none}
+.rec-op:last-child{grid-column:1/-1}
 /* ajustes */
 .dias.pas{color:var(--mu,#8a93a6);font-weight:600}
 .opt .acc{display:flex;gap:6px;flex-shrink:0;margin-left:10px}
@@ -500,7 +507,7 @@ function abrir(id){ const r=S.datos.find(x=>x.id===id); if(!r) return; S.sel=id;
     <a class="act" href="${llegar}" target="_blank" rel="noopener"><span class="i">🚗</span>Cómo llegar</a>
     <a class="act" href="${calle}" target="_blank" rel="noopener"><span class="i">🚶</span>Street View</a>
     <button class="act ${fav?'on':''}" onclick="favorito('${esc(r.id)}');abrir('${esc(r.id)}')"><span class="i">${fav?'★':'☆'}</span>${fav?'Favorito':'Guardar'}</button>
-    <button class="act" onclick="calendario()"><span class="i">📅</span>Recordar</button>
+    <button class="act" onclick="calendario()"><span class="i">⏰</span>Recordarme</button>
     <button class="act" onclick="verEnMapa('${esc(r.id)}')"><span class="i">🗺️</span>En el mapa</button>
   </div>
   ${r.aud?`<a class="btn" style="margin-top:10px" href="${esc(r.aud)}" target="_blank" rel="noopener">🎥 Entrar a la audiencia</a>`:''}
@@ -511,8 +518,13 @@ function abrir(id){ const r=S.datos.find(x=>x.id===id); if(!r) return; S.sel=id;
 
   <div class="sec"><h4>Inmueble</h4><div class="box">
     ${fila('Matrícula',r.mat?cp(r.mat)+(r.matFuente==='internet'?' <span class="dim">(de internet, sin confirmar)</span>':''):'')}
-    ${fila('Barrio',esc(r.barrio))}${fila('Estrato',esc(r.estrato))}${fila('Área',m2(r.area))}
-    ${fila('Ubicación en el mapa',esc(r.prec))}${fila('Descuento vs mercado',r.desc!=null?Math.round(r.desc)+' %':'')}
+    ${r.falt?`<div style="margin:4px 0 10px"><div class="dim" style="font-size:12.5px;margin-bottom:4px">Datos que faltan</div>${r.falt.split('; ').map(x=>`<span style="display:inline-block;font-size:12px;padding:3px 9px;border-radius:99px;background:var(--waBg);color:var(--wa);margin:0 5px 5px 0">${esc(x.replace(/ \(.*$/,''))}</span>`).join('')}</div>`:''}
+    ${fila('Barrio',esc(r.barrio))}${fila('Estrato',esc(r.estrato))}${fila('Área',r.area?m2(r.area)+(r.areaF?` <span class="dim">(${esc(r.areaF)})</span>`:''):'')}
+    ${fila('Garaje / depósito',esc(r.acc))}${fila('Año de construcción',esc(r.anio))}${fila('CHIP',r.chip?cp(r.chip):'')}
+    ${fila('Avalúo por m²',r.am2?COP(r.am2):'')}
+    ${fila('Precio del m² en la zona',r.pm2?COP(r.pm2)+`<div class="dim" style="font-size:11.5px">${r.pm2N==='barrio'?'del barrio':r.pm2N==='estrato'?'según el estrato':r.pm2N==='ciudad'?'promedio de toda la ciudad (puede variar mucho por barrio)':''}${r.pm2F?' · '+esc(r.pm2F):''}</div>`:'')}
+    ${fila('Valor de mercado estimado',r.vm?COP(r.vm)+(r.area&&r.pm2?` <span class="dim">(${m2(r.area)} × ${COP(r.pm2)})</span>`:''):'')}
+    ${fila('Descuento vs mercado',r.desc!=null?Math.round(r.desc)+' %':'')}${fila('Ubicación en el mapa',esc(r.prec))}
   </div></div>
 
   <div class="sec"><h4>Juzgado y proceso</h4><div class="box">
@@ -570,15 +582,57 @@ function compartir(){ const r=S.datos.find(x=>x.id===S.sel); const [,tn]=tipo(r)
   const t=`${tn} en remate · ${bonitoDir(r.dir)}, ${ciudad(r)}\nRemate: ${fechaCorta(r)}${r.hora?' '+r.hora:''}\nAvalúo ${M(r.aval)} · postura ${M(r.post)}${r.mat?'\nMatrícula '+r.mat:''}${r.juz?'\n'+r.juz:''}`;
   if(navigator.share) navigator.share({title:'Remate',text:t}).catch(()=>{}); else window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank'); }
 
+/* ---------------- recordatorio: el teléfono avisa con su calendario (funciona aunque la app esté cerrada) ---------------- */
+const AVISOS=[['P7D','1 semana antes'],['P1D','1 día antes'],['PT2H','2 horas antes'],['PT1H','1 hora antes'],['PT30M','30 minutos antes'],['PT15M','15 minutos antes']];
+function horaDe(r){ const m=String(r.hora||'').match(/(\d{1,2}):(\d{2})\s*([AaPp])?/); if(!m) return '';
+  let h=+m[1]; if(m[3]&&/p/i.test(m[3])&&h<12) h+=12; if(m[3]&&/a/i.test(m[3])&&h===12) h=0; return String(h).padStart(2,'0')+':'+m[2]; }
 function calendario(){ const r=S.datos.find(x=>x.id===S.sel); const f=fechaDe(r); if(!f){ toast('Este remate no tiene fecha'); return; }
-  const m=String(r.hora||'').match(/(\d{1,2}):(\d{2})\s*([AP])?/i); let h=m?+m[1]:8, mi=m?+m[2]:0; if(m&&m[3]&&m[3].toUpperCase()==='P'&&h<12) h+=12;
-  f.setHours(h,mi,0,0); const p=n=>String(n).padStart(2,'0'); const dt=d=>`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`;
-  const fin=new Date(f.getTime()+2*3600e3); const [,tn]=tipo(r);
-  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Remates//ES','BEGIN:VEVENT',`UID:${r.id}@remates`,`DTSTAMP:${dt(new Date())}`,`DTSTART:${dt(f)}`,`DTEND:${dt(fin)}`,
-    `SUMMARY:Remate: ${tn} ${bonitoDir(r.dir)}`.slice(0,140),`LOCATION:${r.aud||r.juz||ciudad(r)}`,
-    `DESCRIPTION:Postura mínima ${M(r.post)} · consignar 40 % (${M(r.aval?r.aval*0.4:0)}) antes de la audiencia.${r.rad?' Radicado '+r.rad:''}`,
-    'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:Mañana es el remate: ¿ya consignaste?','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
-  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'})); a.download='remate.ics'; a.click(); }
+  let prev={}; try{ prev=JSON.parse(localStorage.getItem('avisos')||'{}'); }catch(e){}
+  const marc=prev.sel||['P1D','PT1H','PT30M']; const h=horaDe(r);
+  const w=document.createElement('div'); w.id='hoja-rec'; w.className='hoja-fondo'; w.onclick=e=>{ if(e.target===w) w.remove(); };
+  w.innerHTML=`<div class="hoja" role="dialog" aria-label="Recordar el remate">
+    <h3>⏰ Recordarme este remate</h3>
+    <p class="dim">${fechaCorta(r)}${h?'':' · <b style="color:var(--wa)">el aviso no trae la hora: escríbela</b>'}</p>
+    <label class="dim" for="rec-hora">Hora de la audiencia</label>
+    <input id="rec-hora" type="time" value="${h||'09:00'}">
+    <div class="dim" style="margin:12px 0 6px">Avísame</div>
+    <div class="rec-ops">${AVISOS.map(([k,t])=>`<label class="rec-op"><input type="checkbox" value="${k}" ${marc.includes(k)?'checked':''}> ${t}</label>`).join('')}
+      <label class="rec-op"><input type="checkbox" id="rec-otro-on"> Otro: <input id="rec-otro" type="number" min="1" max="10080" value="45" style="width:76px;padding:6px 8px"> min antes</label></div>
+    <button class="btn" style="margin-top:14px" onclick="crearRecordatorio()">📅 Agregar a mi calendario</button>
+    <a class="btn sec" style="margin-top:8px" id="rec-google" target="_blank" rel="noopener" onclick="setTimeout(()=>$('hoja-rec')&&$('hoja-rec').remove(),300)">Abrir en Google Calendar</a>
+    <p class="dim" style="font-size:12.5px;margin-top:10px">El aviso lo da el calendario de tu teléfono, así que llega aunque la app esté cerrada.
+      En Google Calendar la alarma es la que tengas por defecto: cámbiala a 1 hora o 30 minutos al guardar el evento.</p>
+    <button class="btn sec sm" style="margin-top:6px" onclick="$('hoja-rec').remove()">Cancelar</button></div>`;
+  document.body.appendChild(w);
+  const upd=()=>{ $('rec-google').href=enlaceGoogle(r,$('rec-hora').value); }; $('rec-hora').oninput=upd; upd(); }
+function _evento(r,hhmm){ const f=fechaDe(r); const [h,mi]=(hhmm||'09:00').split(':').map(Number); f.setHours(h,mi,0,0);
+  const p=n=>String(n).padStart(2,'0'); const dt=d=>`${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`;
+  const [,tn]=tipo(r); const fin=new Date(f.getTime()+2*3600e3);
+  // hora de Colombia (UTC-5, sin horario de verano) escrita en UTC: el calendario la muestra bien en cualquier teléfono
+  const utc=d=>{ const u=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours()+5,d.getMinutes()));
+    return `${u.getUTCFullYear()}${p(u.getUTCMonth()+1)}${p(u.getUTCDate())}T${p(u.getUTCHours())}${p(u.getUTCMinutes())}00Z`; };
+  const dirc=bonitoDir(r.dir); const corta=dirc.length>60?dirc.slice(0,57)+'…':dirc;
+  const desc=`Postura mínima ${M(r.post)} · consignar el 40 % (${M(r.aval?r.aval*0.4:0)}) antes de la audiencia.${r.rad?' Radicado '+r.rad+'.':''}${r.mat?' Matrícula '+r.mat+'.':''}${r.juz?' '+r.juz+'.':''}${r.link?' '+r.link:''}`;
+  return {ini:f,fin,dt,utc,titulo:`Remate: ${tn} · ${corta}, ${ciudad(r)}`,lugar:r.aud||r.juz||ciudad(r),desc:desc+' Dirección: '+dirc}; }
+function enlaceGoogle(r,hhmm){ const e=_evento(r,hhmm);
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(e.titulo)+'&dates='+e.dt(e.ini)+'/'+e.dt(e.fin)
+    +'&details='+encodeURIComponent(e.desc)+'&location='+encodeURIComponent(e.lugar)+'&ctz=America/Bogota'; }
+function crearRecordatorio(){ const r=S.datos.find(x=>x.id===S.sel); const hhmm=$('rec-hora').value||'09:00';
+  const sel=[...document.querySelectorAll('#hoja-rec .rec-ops input[type=checkbox][value]')].filter(x=>x.checked).map(x=>x.value);
+  if($('rec-otro-on').checked){ const n=Math.max(1,Math.round(+$('rec-otro').value||0)); sel.push('PT'+n+'M'); }
+  if(!sel.length){ toast('Escoge al menos un aviso'); return; }
+  try{ localStorage.setItem('avisos',JSON.stringify({sel:sel.filter(k=>AVISOS.some(a=>a[0]===k))})); }catch(e){}
+  const e=_evento(r,hhmm); const esc_=t=>String(t).replace(/([,;\\])/g,'\\$1').replace(/\n/g,'\\n');
+  const alarmas=sel.flatMap(k=>{ const t=(AVISOS.find(a=>a[0]===k)||[k,k.replace('PT','').replace('M',' minutos antes')])[1];
+    return ['BEGIN:VALARM','TRIGGER:-'+k,'ACTION:DISPLAY','DESCRIPTION:'+esc_(`Remate ${t.replace(' antes','')}: ${e.titulo.replace('Remate: ','')}`),'END:VALARM']; });
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Remates//ES','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:${r.id}-${Date.now()}@remates`,`DTSTAMP:${e.dt(new Date())}`,
+    `DTSTART:${e.utc(e.ini)}`,`DTEND:${e.utc(e.fin)}`,'SUMMARY:'+esc_(e.titulo),'LOCATION:'+esc_(e.lugar),'DESCRIPTION:'+esc_(e.desc),
+    ...alarmas,'END:VEVENT','END:VCALENDAR'].join('\r\n');
+  const blob=new Blob([ics],{type:'text/calendar'}); const nombre='remate-'+e.dt(e.ini).slice(0,8)+'.ics';
+  const file=new File([blob],nombre,{type:'text/calendar'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})) navigator.share({files:[file],title:e.titulo}).catch(()=>{});
+  else { const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nombre; a.click(); }
+  $('hoja-rec').remove(); toast('Ábrelo con tu calendario para guardar el recordatorio'); }
 
 /* ---------------- mapa ---------------- */
 let mapa=null, capa=null, yo=null;
