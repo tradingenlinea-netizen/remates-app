@@ -518,6 +518,7 @@ function abrir(id){ const r=S.datos.find(x=>x.id===id); if(!r) return; S.sel=id;
 
   <div class="sec"><h4>Inmueble</h4><div class="box">
     ${fila('Matrícula',r.mat?cp(r.mat)+(r.matFuente==='internet'?' <span class="dim">(de internet, sin confirmar)</span>':''):'')}
+    ${r.origD?`<div style="margin:4px 0 10px;font-size:13.5px"><span class="dim">De dónde viene:</span> <b>${({Excel:'📄 ',Prensa:'📰 ','Rama Judicial':'⚖️ '})[r.orig]||''}${esc(r.origD)}</b>${r.comp?`<div class="dim" style="font-size:12.5px;margin-top:3px">Completado con: ${esc(r.comp.split('; ').join(' · '))}</div>`:''}</div>`:''}
     ${r.falt?`<div style="margin:4px 0 10px"><div class="dim" style="font-size:12.5px;margin-bottom:4px">Datos que faltan</div>${r.falt.split('; ').map(x=>`<span style="display:inline-block;font-size:12px;padding:3px 9px;border-radius:99px;background:var(--waBg);color:var(--wa);margin:0 5px 5px 0">${esc(x.replace(/ \(.*$/,''))}</span>`).join('')}</div>`:''}
     ${fila('Barrio',esc(r.barrio))}${fila('Estrato',esc(r.estrato))}${fila('Área',r.area?m2(r.area)+(r.areaF?` <span class="dim">(${esc(r.areaF)})</span>`:''):'')}
     ${fila('Garaje / depósito',esc(r.acc))}${fila('Año de construcción',esc(r.anio))}${fila('CHIP',r.chip?cp(r.chip):'')}
