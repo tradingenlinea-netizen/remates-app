@@ -355,7 +355,11 @@ const ARCH={lista:[],actual:null,
     await this.grabar(); toast('Archivo borrado'); pintarAjustes(); } };
 
 
-function toast(t){ const e=$('toast'); e.textContent=t; e.classList.remove('hidden'); clearTimeout(toast._t); toast._t=setTimeout(()=>e.classList.add('hidden'),2600); }
+function toast(t,ms){ const e=$('toast'); e.textContent=t; e.classList.remove('hidden'); clearTimeout(toast._t); toast._t=setTimeout(()=>e.classList.add('hidden'),ms||2600); }
+// Versión de la app: súbela junto con VERSION de sw.js en cada cambio. Avisa una vez cuando el teléfono recibe una nueva.
+const APP_V=14;
+function avisarVersion(){ let antes=null; try{ antes=localStorage.getItem('remates-app-v'); localStorage.setItem('remates-app-v',String(APP_V)); }catch(e){}
+  if(antes&&antes!==String(APP_V)) setTimeout(()=>toast(`✅ App actualizada a la versión ${APP_V}`,6000),800); }
 
 /* ---------------- utilidades de remates ---------------- */
 function fechaDe(r){ const m=String(r.fecha||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m?new Date(+m[3],+m[2]-1,+m[1]):null; }
@@ -721,6 +725,10 @@ function pintarAjustes(){
     <div class="opt"><div>Dónde se guarda todo<div class="muted">Solo en este teléfono. Sin cuentas, sin servidor.</div></div><span>🔒</span></div>
     <div class="opt"><div>Borrar todo<div class="muted">Remates, ${nf} favoritos y notas</div></div><button class="btn sm sec" style="color:var(--ba)" onclick="borrarTodo()">Borrar</button></div>
   </div></div>
+  <div class="sec"><h4>Versión</h4><div class="box">
+    <div class="opt"><div>App versión ${APP_V}<div class="muted">Se actualiza sola al abrirla con internet</div></div><span>📱</span></div>
+    <div class="opt"><div>Datos en uso<div class="muted">${S.meta&&S.meta.generado?'Corrida del '+esc(fechaHum(S.meta.generado))+' · '+S.datos.length+' remates':'Ningún archivo cargado'}</div></div><span>🗂</span></div>
+  </div></div>
   <p class="dim" style="font-size:12px;margin-top:14px">El mapa usa imágenes de OpenStreetMap. La información viene de publicaciones judiciales y puede cambiar: confírmala siempre con el juzgado.</p>`; }
 const TEMAS=[['oscuro','Oscuro azul','Como el programa del PC',['#0f1117','#161b27','#3b82f6']],
   ['claro','Claro profesional','Blanco y azul marino',['#f4f6fa','#ffffff','#1f4e79']],
@@ -775,6 +783,7 @@ async function recibirCompartido(){
   if(p){ S.favs=p.favs||{}; S.notas=p.notas||{}; S.chk=p.chk||{}; }
   ir('lista');
   recibirCompartido();
+  avisarVersion();
   if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 </script>
