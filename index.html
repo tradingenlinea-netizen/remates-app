@@ -498,6 +498,7 @@ function abrir(id){ const r=S.datos.find(x=>x.id===id); if(!r) return; S.sel=id;
   ${al?`<div class="alerta ${al[1]}" style="margin-top:12px">⚠ ${esc(al[0])}</div>`:''}
   ${r.alPub?`<div class="alerta" style="margin-top:8px">⚠ ${esc(r.alPub)}</div>`:''}
   ${r.alDir?`<div class="alerta y" style="margin-top:8px">⚠ ${esc(r.alDir)}</div>`:''}
+  ${r.alDiv?`<div class="alerta y" style="margin-top:8px">⚠ ${esc(r.alDiv)}</div>`:''}
   ${r.otroP?`<div class="alerta" style="margin-top:8px">⚠ El inmueble aparece en otro proceso${r.otroPT?' ('+esc(r.otroPT)+')':''}: posible embargo de otro acreedor. Revisa el certificado de tradición. Radicado ${cp(r.otroP)}</div>`:''}
   ${r.riesRJ?`<div class="alerta" style="margin-top:8px">⚠ Riesgos en las actuaciones del proceso: ${esc(r.riesRJ)}</div>`:''}
   ${r.alAv?`<div class="alerta y" style="margin-top:8px">⚠ Avalúo frente al mercado: ${esc(r.alAv)}</div>`:''}
@@ -531,7 +532,7 @@ function abrir(id){ const r=S.datos.find(x=>x.id===id); if(!r) return; S.sel=id;
     ${fila('Barrio',esc(r.barrio))}${fila('Estrato',r.estrato?esc(r.estrato)+(r.estN&&r.estN!=='unidad'?` <span class="dim">(del ${esc(r.estN)})</span>`:''):'')}
     ${fila('Tipo de predio',esc(r.tPred))}${fila('Avalúo catastral',r.avCat?COP(r.avCat):'')}${fila('Avalúo = catastral + 50 %',esc(r.a444))}${fila('Predial de un año',r.pAnual?COP(r.pAnual):'')}
     ${fila('Destino',r.dest?esc(r.dest)+(/HABITA/i.test(r.dest)?'':' <span style="color:var(--wa)">⚠ no es vivienda</span>'):'')}
-    ${fila('Predial',r.pEst?esc(r.pEst):'')}${fila('Número predial',r.npn?cp(r.npn):'')}${fila('Unidad en el catastro',esc(r.uCat))}
+    ${fila('Predial',r.pEst?esc(r.pEst):'')}${fila('Número predial',r.npn?cp(r.npn):'')}${fila('Área estimada',esc(r.aEst))}${fila('Unidad en el catastro',esc(r.uCat))}
     ${fila('Área del terreno',r.aTer?m2(r.aTer):'')}${fila('Conjunto',r.conj||r.phU?esc(r.conj||'')+(r.phU?` <span class="dim">· ${r.phU} unidades</span>`:''):'')}${fila('Área',r.area?m2(r.area)+(r.areaF?` <span class="dim">(${esc(r.areaF)})</span>`:''):'')}
     ${fila('Garaje / depósito',esc(r.acc))}${fila('Año de construcción',esc(r.anio))}${fila('CHIP',r.chip?cp(r.chip):'')}
     ${fila('Avalúo por m²',r.am2?COP(r.am2):'')}
