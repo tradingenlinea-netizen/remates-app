@@ -498,6 +498,10 @@ function abrir(id){ const r=S.datos.find(x=>x.id===id); if(!r) return; S.sel=id;
   ${al?`<div class="alerta ${al[1]}" style="margin-top:12px">⚠ ${esc(al[0])}</div>`:''}
   ${r.alPub?`<div class="alerta" style="margin-top:8px">⚠ ${esc(r.alPub)}</div>`:''}
   ${r.alDir?`<div class="alerta y" style="margin-top:8px">⚠ ${esc(r.alDir)}</div>`:''}
+  ${r.otroP?`<div class="alerta" style="margin-top:8px">⚠ El inmueble aparece en otro proceso${r.otroPT?' ('+esc(r.otroPT)+')':''}: posible embargo de otro acreedor. Revisa el certificado de tradición. Radicado ${cp(r.otroP)}</div>`:''}
+  ${r.riesRJ?`<div class="alerta" style="margin-top:8px">⚠ Riesgos en las actuaciones del proceso: ${esc(r.riesRJ)}</div>`:''}
+  ${r.alAv?`<div class="alerta y" style="margin-top:8px">⚠ Avalúo frente al mercado: ${esc(r.alAv)}</div>`:''}
+  ${r.fAnt?`<div class="alerta y" style="margin-top:8px">⚠ Remate reprogramado: antes era el ${esc(r.fAnt)}</div>`:''}
   ${r.dPred?`<div class="alerta y" style="margin-top:8px">⚠ ${esc(r.pEst||('Debe predial: '+COP(r.dPred)))}. Pregunta en el juzgado si se paga con el producto del remate.</div>`:''}
   <div class="kpis">
     <div class="kpi big"><div><div class="l">Remate</div><div class="v">${fechaCorta(r)}${r.hora?' · '+esc(r.hora):''}</div>
@@ -505,7 +509,7 @@ function abrir(id){ const r=S.datos.find(x=>x.id===id); if(!r) return; S.sel=id;
     <div class="kpi"><div class="l">Avalúo</div><div class="v">${M(r.aval)}</div></div>
     <div class="kpi"><div class="l">Postura mínima</div><div class="v">${M(r.post)}</div><div class="n">${r.postPct||70} % del avalúo</div></div>
     <div class="kpi"><div class="l">Consignar antes</div><div class="v">${M(dep)}</div><div class="n">40 % del avalúo</div></div>
-    <div class="kpi"><div class="l">Total estimado</div><div class="v">${M(r.total)}</div><div class="n">postura + impuestos y gastos</div></div>
+    <div class="kpi"><div class="l">Total estimado</div><div class="v">${M(r.total)}</div><div class="n">postura + impuestos y gastos${r.dPred?' + predial':''}</div></div>
   </div>
   <div class="acts">
     <a class="act" href="${llegar}" target="_blank" rel="noopener"><span class="i">🚗</span>Cómo llegar</a>
@@ -525,6 +529,7 @@ function abrir(id){ const r=S.datos.find(x=>x.id===id); if(!r) return; S.sel=id;
     ${r.origD?`<div style="margin:4px 0 10px;font-size:13.5px"><span class="dim">De dónde viene:</span> <b>${({Excel:'📄 ',Prensa:'📰 ','Rama Judicial':'⚖️ '})[r.orig]||''}${esc(r.origD)}</b>${r.compCon?`<div class="dim" style="font-size:12.5px;margin-top:3px">Completado con: ${esc(r.compCon.split('; ').join(' · '))}</div>`:''}</div>`:''}
     ${r.falt?`<div style="margin:4px 0 10px"><div class="dim" style="font-size:12.5px;margin-bottom:4px">Datos que faltan</div>${r.falt.split('; ').map(x=>`<span style="display:inline-block;font-size:12px;padding:3px 9px;border-radius:99px;background:var(--waBg);color:var(--wa);margin:0 5px 5px 0">${esc(x.replace(/ \(.*$/,''))}</span>`).join('')}</div>`:''}
     ${fila('Barrio',esc(r.barrio))}${fila('Estrato',r.estrato?esc(r.estrato)+(r.estN&&r.estN!=='unidad'?` <span class="dim">(del ${esc(r.estN)})</span>`:''):'')}
+    ${fila('Tipo de predio',esc(r.tPred))}${fila('Avalúo catastral',r.avCat?COP(r.avCat):'')}${fila('Avalúo = catastral + 50 %',esc(r.a444))}${fila('Predial de un año',r.pAnual?COP(r.pAnual):'')}
     ${fila('Destino',r.dest?esc(r.dest)+(/HABITA/i.test(r.dest)?'':' <span style="color:var(--wa)">⚠ no es vivienda</span>'):'')}
     ${fila('Predial',r.pEst?esc(r.pEst):'')}${fila('Número predial',r.npn?cp(r.npn):'')}${fila('Unidad en el catastro',esc(r.uCat))}
     ${fila('Área del terreno',r.aTer?m2(r.aTer):'')}${fila('Conjunto',r.conj||r.phU?esc(r.conj||'')+(r.phU?` <span class="dim">· ${r.phU} unidades</span>`:''):'')}${fila('Área',r.area?m2(r.area)+(r.areaF?` <span class="dim">(${esc(r.areaF)})</span>`:''):'')}
@@ -538,6 +543,8 @@ function abrir(id){ const r=S.datos.find(x=>x.id===id); if(!r) return; S.sel=id;
   <div class="sec"><h4>Juzgado y proceso</h4><div class="box">
     ${fila('Juzgado',esc(r.juz))}${fila('Radicado',cp(r.rad))}${fila('Correo',r.mailJuz?`<a href="mailto:${esc(r.mailJuz)}">${esc(r.mailJuz)}</a>`:'')}
     ${fila('Proceso',esc(PROC[r.proc]||''))}${fila('Intentos de remate',r.intentos?esc(r.intentos):'')}${fila('Estado en la Rama Judicial',esc(r.estado&&r.estado!=='SIN_RADICADO'?r.estado.toLowerCase().replace(/_/g,' '):''))}
+    ${fila('Etapa',esc(r.etapa))}${fila('Remates desiertos antes',r.desiertos?esc(r.desiertos)+' <span class="dim">(menos competencia)</span>':'')}
+    ${fila('Días sin actuaciones',r.dsa!=null&&r.dsa!==''?esc(r.dsa)+(r.dsa>365?' <span style="color:var(--wa)">⚠ proceso quieto</span>':''):'')}
   </div></div>
 
   ${r.sec?`<div class="sec"><h4>Secuestre (quien muestra el inmueble)</h4><div class="box">
