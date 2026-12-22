@@ -455,7 +455,7 @@ const ARCH={lista:[],actual:null,
 
 function toast(t,ms){ const e=$('toast'); e.textContent=t; e.classList.remove('hidden'); clearTimeout(toast._t); toast._t=setTimeout(()=>e.classList.add('hidden'),ms||2600); }
 // Versión de la app: súbela junto con VERSION de sw.js en cada cambio. Avisa una vez cuando el teléfono recibe una nueva.
-const APP_V=17;
+const APP_V=18;
 function avisarVersion(){ let antes=null; try{ antes=localStorage.getItem('remates-app-v'); localStorage.setItem('remates-app-v',String(APP_V)); }catch(e){}
   if(antes&&antes!==String(APP_V)) setTimeout(()=>toast(`App actualizada a la versión ${APP_V}`,6000),800); }
 
@@ -719,14 +719,20 @@ window.addEventListener('resize',()=>{ document.documentElement.style.setPropert
 
 function calcular(){ const r=S.datos.find(x=>x.id===S.sel); const v=parseFloat(String($('oferta').value).replace(/[^\d,\.]/g,'').replace(/\./g,'').replace(',','.'))||0;
   const oferta=v<10000?v*1e6:v; const el=$('calc-res'); if(!oferta){ el.innerHTML=''; return; }
-  const imp=oferta*0.05, hon=oferta*0.03, reg=oferta*0.02, pred=r.dPred||0, total=oferta+imp+hon+reg+pred, dep=r.aval?r.aval*0.4:0;
-  const bajo=r.post&&oferta<r.post;
-  el.innerHTML=`${bajo?`<div class="alerta">Tu oferta es menor que la postura mínima (${M(r.post)}): el juzgado no la acepta.</div>`:''}
+  // 4x1000: 0,4 % de la plata que sale del banco para pagar el remate (oferta + impuesto)
+  const imp=oferta*0.05, hon=oferta*0.03, reg=oferta*0.02, gmf=(oferta+imp)*0.004, pred=+r.dPred||0, total=oferta+imp+hon+reg+gmf+pred, dep=r.aval?r.aval*0.4:0;
+  const bajo=r.post&&oferta<r.post, vm=+r.vm||0, d=vm?(vm-total)/vm*100:null;
+  el.innerHTML=`${bajo?`<div class="alerta">Es menos que la oferta mínima (${COP(r.post)}): el juzgado no la acepta.</div>`:''}
     <div class="fila"><span>Tu oferta</span><span>${COP(oferta)}</span></div><div class="fila"><span>Impuesto de remate (5 %)</span><span>${COP(imp)}</span></div>
-    <div class="fila"><span>Honorarios (~3 %)</span><span>${COP(hon)}</span></div><div class="fila"><span>Registro y notaría (~2 %)</span><span>${COP(reg)}</span></div>${pred?`<div class="fila"><span>Predial que debe${r.pAnios?' ('+r.pAnios+' años)':''}</span><span>${COP(pred)}</span></div>`:''}
-    <div class="fila"><span><b>Total aproximado</b></span><span><b>${COP(total)}</b></span></div>
+    <div class="fila"><span>Honorarios (~3 %)</span><span>${COP(hon)}</span></div><div class="fila"><span>Registro (~2 %)</span><span>${COP(reg)}</span></div>
+    <div class="fila"><span>4x1000 <span class="dim">(de la oferta y el impuesto)</span></span><span>${COP(gmf)}</span></div>${pred?`<div class="fila"><span>Predial que debe${r.pAnios?' ('+r.pAnios+' años)':''}</span><span>${COP(pred)}</span></div>`:''}
+    <div class="fila"><span><b>Pagarías en total</b></span><span><b>${COP(total)}</b></span></div>
     <div class="fila"><span>Para participar consignas antes</span><span>${COP(dep)}</span></div>
-    <p class="dim" style="font-size:12px;margin-top:6px">Valores aproximados. ${pred?'Incluye la deuda del predial según la Alcaldía; no incluye administración ni servicios.':(r.pEst?'El predial está al día. No incluye administración ni servicios.':'No incluye deudas del inmueble (predial, administración).')}</p>`; }
+    ${vm?`<div class="totalc" style="margin-top:12px"><span>Descuento frente al precio de mercado, con todo pagado</span><b style="color:${d>=30?'var(--ok)':d>=15?'var(--wa)':'var(--ba)'}">${d>=0?Math.round(d)+' %':'Sin descuento'}</b></div>
+      <div class="dim" style="font-size:12.5px;margin-top:6px">${d>=0?`Pagas ${COP(total)} por algo que en la zona se ofrece en unos ${COP(vm)}.`:`Pagarías ${COP(-d*vm/100)} más que el precio estimado de la zona (${COP(vm)}).`}</div>
+      <div class="alerta" style="color:var(--tx);background:var(--grBg,rgba(127,127,127,.12))"><b>Es una guía, no un avalúo.</b> El precio de mercado es un estimado de la zona${r.pm2N==='ciudad'?' (aquí, el promedio de toda la ciudad, que puede variar mucho por barrio)':''}, hecho con precios de oferta. Antes de ofertar, busca inmuebles parecidos vendidos o en venta cerca (mismo tipo, área, estrato y estado) y saca tu propio valor.</div>`
+      :`<div class="alerta" style="color:var(--tx);background:var(--grBg,rgba(127,127,127,.12))">No hay precio de mercado estimado para este inmueble. Compara con ventas parecidas cerca para saber si vale la pena.</div>`}
+    <p class="dim" style="font-size:12px;margin-top:6px">Valores aproximados. No incluye administración ni servicios. El 4x1000 no se paga si consignas en efectivo o la cuenta está marcada como exenta.</p>`; }
 
 function favorito(id,btn){ if(S.favs[id]) delete S.favs[id]; else S.favs[id]=Date.now(); guardarPersonal();
   if(btn){ btn.classList.toggle('on',!!S.favs[id]); } toast(S.favs[id]?'Guardado':'Quitado de guardados'); }
