@@ -3,26 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f1117">
+<meta name="theme-color" content="#C3E6F5">
 <meta name="referrer" content="no-referrer">
 <!-- Seguridad: la página solo puede hablar con su propio sitio; las imágenes del mapa vienen de OpenStreetMap.
      Aunque alguien lograra meter código en un archivo, no podría enviar tus datos a otro lado (connect-src 'self'). -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.tile.openstreetmap.org; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <script>/* estilo elegido (se guarda solo en este teléfono) */
-(function(){ var t='oscuro'; try{ t=localStorage.getItem('remates-tema')||'oscuro'; }catch(e){}
+(function(){ var t='cuadra'; try{ if(!localStorage.getItem('remates-cuadra')){ localStorage.setItem('remates-cuadra','1'); localStorage.setItem('remates-tema','cuadra'); }   /* diseño nuevo, una sola vez */
+    t=localStorage.getItem('remates-tema')||'cuadra'; }catch(e){}
   var oscuroSistema=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;
   var real=t==='auto'?(oscuroSistema?'oscuro':'claro'):t; document.documentElement.setAttribute('data-tema',real);
-  var m=document.querySelector('meta[name=theme-color]'); if(m) m.content={claro:'#f4f6fa',verde:'#f7f5f0',sol:'#ffffff'}[real]||'#0f1117'; })();
+  var m=document.querySelector('meta[name=theme-color]'); if(m) m.content={cuadra:'#C3E6F5',claro:'#f4f6fa',verde:'#f7f5f0',sol:'#ffffff'}[real]||'#0f1117'; })();
 </script>
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Remates">
 <title>Remates</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
 /* Misma paleta que el programa del computador */
@@ -54,14 +55,14 @@ nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--na
   padding-bottom:env(safe-area-inset-bottom)}
 nav.bottom .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);height:var(--nav)}
 nav.bottom button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11.5px;color:var(--dim);font-weight:500}
-nav.bottom button .i{font-size:20px;line-height:1;filter:grayscale(1);opacity:.75}
+nav.bottom button .i{line-height:0}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav.bottom button.on{color:var(--acTx)}
-nav.bottom button.on .i{filter:none;opacity:1}
 
 /* buscador y filtros */
 .search{position:relative}
 .search input{padding-left:38px;background:var(--card)}
-.search::before{content:'🔎';position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.7}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--mu)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none;margin:0 calc(-1 * var(--gut));padding-left:var(--gut);padding-right:var(--gut)}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;padding:8px 13px;border-radius:99px;background:var(--card);border:1px solid var(--bd);font-size:13.5px;color:var(--tx2);white-space:nowrap}
@@ -74,7 +75,7 @@ nav.bottom button.on .i{filter:none;opacity:1}
 /* ciudad con autocompletar */
 .cb{position:relative;margin-top:10px}
 .cb input{padding-left:36px;background:var(--card)}
-.cb::before{content:'📍';position:absolute;left:12px;top:22px;transform:translateY(-50%);font-size:14px}
+.cb>svg{position:absolute;left:11px;top:23px;transform:translateY(-50%);width:18px;height:18px;color:var(--mu);z-index:1}
 .cb .x{position:absolute;right:6px;top:4px;width:36px;height:36px;color:var(--mu);font-size:18px}
 .cb-lista{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--bd2);border-radius:12px;max-height:300px;overflow:auto;z-index:40;box-shadow:0 14px 30px rgba(0,0,0,.5);padding:4px}
 .cb-op{display:flex;justify-content:space-between;padding:11px 12px;border-radius:9px;font-size:14.5px}
@@ -166,7 +167,7 @@ nav.bottom button.on .i{filter:none;opacity:1}
 .mini b{font-size:14px;color:#111827}
 .mini .m2{color:#6b7280;margin:2px 0 6px}
 .mini .sv{display:block;margin-top:8px;text-align:center;padding:7px;border-radius:9px;border:1px solid #1f4e79;color:#1f4e79;font-weight:600;text-decoration:none}
-.mini button{margin-top:8px;width:100%;padding:8px;border-radius:9px;background:#1f4e79;color:#fff;font-weight:600}
+.mini button{margin-top:8px;width:100%;padding:8px;border-radius:9px;background:#0E5A47;color:#fff;font-weight:600}
 .yo{width:16px;height:16px;border-radius:50%;background:#3b82f6;border:3px solid #fff;box-shadow:0 0 0 6px rgba(59,130,246,.25)}
 
 /* cerca */
@@ -199,6 +200,8 @@ nav.bottom button.on .i{filter:none;opacity:1}
   .filtros .cb{margin-top:0}
   #vista>div>.cb{max-width:560px}
   .bar{max-width:none}
+  .cua h2{font-size:36px}.cua-c{display:grid;grid-template-columns:1fr 1fr;gap:6px 40px;align-items:end}.cua-c>h2{grid-column:1/-1}
+  .fren{width:140px}.fren .d{height:200px}.cua-s{max-width:640px}
   .vacio{max-width:560px;margin:0 auto}
 }
 @media (min-width:1100px){ .list{grid-template-columns:repeat(3,minmax(0,1fr))} }
@@ -221,6 +224,76 @@ nav.bottom button.on .i{filter:none;opacity:1}
   .acts{grid-template-columns:repeat(5,minmax(0,1fr))}
   .vacio{padding:12px 6px} .vacio .logo{display:none}
 }
+
+/* ---------- la cuadra ---------- */
+.fr{display:block;width:100%;height:100%}
+.cua{position:relative;background:#C3E6F5;color:#15231F;margin:-12px calc(-1 * var(--gut) - env(safe-area-inset-right)) 0 calc(-1 * var(--gut) - env(safe-area-inset-left))}
+.montes{position:absolute;left:0;bottom:72px;width:100%;height:170px}
+.cua-c{position:relative;z-index:2;padding:8px calc(var(--gut) + env(safe-area-inset-right)) 0 calc(var(--gut) + env(safe-area-inset-left))}
+.cua h2{font-size:27px;line-height:1.1;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
+.cua label{display:block;font-weight:600;margin-top:10px}
+.cua input[type=range]{display:block;width:100%;height:44px;padding:0;margin:0;border:0;background:none;accent-color:#E4503A}
+.cua .cb{margin:12px 0 0;z-index:3}.cua .cb>input{background:#fff;color:#15231F;border-color:#fff;border-radius:24px}
+.cua .cb>input::placeholder{color:#44544F}.cua .cb>svg,.cua .cb .x{color:#44544F}
+.calle{position:relative;z-index:1;overflow-x:auto;scrollbar-width:none;margin-top:14px;background:linear-gradient(transparent calc(100% - 78px),#ECE7DD calc(100% - 78px));-webkit-overflow-scrolling:touch}
+.calle::-webkit-scrollbar{display:none}
+.calle>div{display:flex;gap:4px;align-items:flex-end;width:max-content;margin:0 auto;padding:0 14px}
+.fren{flex:none;width:124px;text-align:center;color:#15231F}
+.fren .d{height:176px}
+.fren.no .d{filter:grayscale(1) contrast(.45) brightness(1.3)}
+.fren .p{margin:8px 3px 10px;padding:6px 2px;border-radius:9px;line-height:1.25;height:52px}
+.fren .p b{display:block;font-size:15.5px;white-space:nowrap}.fren .p span{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fren.on .p{background:#0E5A47;color:#fff}
+.cua-nada{padding:40px 24px 60px;font-size:16px;max-width:360px}
+.cua-s{padding:16px 0 18px}
+.cua-s h3{font-size:21px;line-height:1.2;font-weight:800;letter-spacing:-.02em}
+.dos{display:flex;gap:12px;margin-top:12px}.dos div{flex:1;border-top:6px solid var(--ac);padding-top:6px;font-size:14.5px}.dos div+div{border-color:#F6C445}
+.dos b{display:block;font-size:20px;letter-spacing:-.02em}
+.bots{display:flex;gap:10px;margin-top:14px}.bots .btn{border-radius:25px;min-height:48px;padding:10px 14px}.bots .btn:first-child{flex:1.5}.bots .btn+.btn{flex:1;background:none;border:2px solid var(--ac);color:var(--acTx)}
+.tit2{font-size:19px;font-weight:800;letter-spacing:-.02em;margin:4px 0 10px;padding-top:16px;border-top:1px solid var(--bd)}
+/* tarjeta con dibujo */
+.rc{grid-template-columns:78px 1fr}
+.casita{width:78px;height:92px;border-radius:12px;overflow:hidden;padding:8px 5px 0;background:linear-gradient(#C3E6F5 72%,#7DBDB4 72%,#7DBDB4 91%,#ECE7DD 91%)}
+.rc .score{width:78px;height:26px;border-radius:8px;font-size:14px;margin-top:6px}
+.rc .plata{font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.15;padding-right:34px}
+.rc .plata small{font-size:13px;font-weight:500;letter-spacing:0;color:var(--mu)}
+.rc h3{padding-right:0;margin-top:2px}
+.star .ic{width:24px;height:24px}.star.on .ic,.act.on .ic{fill:#F6C445}
+.star.on{color:var(--tx)}.act.on{border-color:var(--ac);color:var(--tx)}
+/* ficha */
+.esc{position:relative;height:200px;margin:0 calc(-1 * var(--gut));background:#C3E6F5;overflow:hidden}
+.esc .montes{bottom:0;height:100%}.esc::after{content:'';position:absolute;left:0;right:0;bottom:0;height:20px;background:#ECE7DD}
+.esc .d{position:absolute;z-index:1;left:0;right:0;bottom:14px;height:168px}
+.esc small{position:absolute;z-index:2;right:12px;bottom:26px;background:#fff;color:#15231F;border-radius:6px;padding:3px 8px;font-size:12.5px}
+.totalc{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--okBg);color:var(--tx)}
+.totalc b{font-size:25px;font-weight:800;letter-spacing:-.03em}
+.cam{display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:14px}
+.cam i{display:block;position:relative;width:18px}.cam i::before{content:'';position:absolute;top:2px;left:0;width:18px;height:18px;border-radius:50%;background:var(--c)}
+.cam i:not(.fin)::after{content:'';position:absolute;top:23px;bottom:1px;left:7px;width:4px;background:var(--c)}
+.cam>div{padding-bottom:18px;font-size:14.5px;line-height:1.42}.cam strong{display:block;font-size:15.5px}.cam .pl{font-size:21px;font-weight:800;letter-spacing:-.02em}
+.h4g{font-size:20px;font-weight:800;letter-spacing:-.02em;margin:24px 0 12px}
+:root[data-tema="cuadra"]{--bg:#fff;--card:#fff;--card2:#fff;--bd:#D3DEDA;--bd2:#9DB3AB;--tx:#15231F;--tx2:#2B3B36;--mu:#44544F;--dim:#586964;
+  --ac:#0E5A47;--ac2:#0E5A47;--acTx:#0E5A47;--ok:#17614B;--okBg:#EAF5F1;--wa:#8A4B00;--waBg:#FFF2CC;--ba:#B2321F;--baBg:#FCE9E5;
+  --hdr:#C3E6F5;--navbg:#fff;--hover:#EAF5F1;--inBg:#DCEFF8;--inTx:#1B4F6B;--grBg:#EEF2F0;--chipOnBd:#0E5A47;
+  --segBg:#EAF5F1;--segBd:#B9D9CE;--segTx:#17614B;--toastBg:#15231F;--toastTx:#fff;--logo:#C3E6F5;color-scheme:light}
+:root[data-tema="cuadra"] body{font-family:Onest,system-ui,sans-serif;font-size:15.5px}
+:root[data-tema="cuadra"] a{color:#0E5A47}
+:root[data-tema="cuadra"] a.btn:not(.sec){color:#fff}
+:root[data-tema="cuadra"] header.top{border-bottom:0;backdrop-filter:none}
+:root[data-tema="cuadra"] .top h1{font-weight:800;letter-spacing:-.03em;font-size:22px;color:#0E5A47}
+:root[data-tema="cuadra"] .top .sub{color:#2B3B36;font-size:13px}
+:root[data-tema="cuadra"] .icon-btn{border-radius:50%;border-color:transparent}
+:root[data-tema="cuadra"] .sh-top{background:#fff}
+:root[data-tema="cuadra"] .sh-top .icon-btn{background:#EAF5F1}
+:root[data-tema="cuadra"] nav.bottom button{color:#44544F;font-size:12.5px;font-weight:600}
+:root[data-tema="cuadra"] nav.bottom button.on{color:#0E5A47}
+:root[data-tema="cuadra"] nav.bottom button.on .i{background:#D9EDE6;border-radius:14px;padding:2px 14px}
+:root[data-tema="cuadra"] .btn{border-radius:25px}
+:root[data-tema="cuadra"] .sec h4{font-size:17px;letter-spacing:-.01em;text-transform:none;color:var(--tx);font-weight:700}
+:root[data-tema="cuadra"] .chip.on b{color:rgba(255,255,255,.85)}
+:root[data-tema="cuadra"] .pill{font-size:12.5px}
+:root[data-tema="cuadra"] .f-h1{font-weight:800;font-size:25px;letter-spacing:-.03em;line-height:1.12}
+
 /* ---------- estilos: Ajustes → Estilo ---------- */
 .card,.kpi,.box,.act,.chip,.icon-btn,.search input,.cb input{box-shadow:var(--sombra)}
 .card,.kpi,.box,.chip,.act{border-width:var(--borde)}
@@ -253,10 +326,18 @@ nav.bottom button.on .i{filter:none;opacity:1}
 .tema .mu i{flex:1}
 .tema b{display:block;font-size:13.5px;color:var(--tx)} .tema small{color:var(--mu);font-size:11.5px}
 
-.toast{position:fixed;left:50%;bottom:calc(var(--nav) + 18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;background:var(--toastBg);color:var(--toastTx);border:1px solid var(--bd2);color:var(--tx);padding:10px 16px;border-radius:12px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:90vw}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav) + 18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:80;background:var(--toastBg);color:var(--toastTx);border:1px solid var(--bd2);padding:10px 16px;border-radius:12px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.45);max-width:90vw}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<g id="f-casa"><rect x="8" y="132" width="144" height="108" fill="var(--m)"/><rect x="8" y="132" width="144" height="9" opacity=".16"/><rect x="8" y="212" width="144" height="28" fill="var(--z)"/><path d="M0 134h160l-14-30H14z" fill="#C0563A"/><path d="M0 134h160l-2-5H2z" fill="#8F3A26"/><path d="M34 104 24 129M54 104l-6 25M74 104l-2 25M94 104l3 25M114 104l7 25M132 104l10 25" stroke="#8F3A26" stroke-width="1.5" opacity=".6"/><path d="M22 158h38v82H22z" fill="#fff"/><path d="M26 162h30v78H26z" fill="var(--z)"/><path d="M41 162v78" stroke="#000" stroke-opacity=".3"/><path d="M30 168h8v24h-8zM44 168h8v24h-8z" fill="#fff" opacity=".18"/><path d="M80 158h52v42H80z" fill="#fff"/><path d="M84 162h44v34H84z" fill="#22333C"/><path d="M91 162v34M99 162v34M106 162v34M113 162v34M121 162v34" stroke="var(--z)" stroke-width="2.5"/><path d="M76 199h60v6H76z" fill="#fff"/><path d="M84 199c2-9 8-9 10 0 2-11 9-11 11 0 2-10 9-10 11 0 1-7 7-7 9 0z" fill="#3F8A57"/><rect x="140" y="132" width="12" height="108" opacity=".12"/></g>
+<g id="f-casa2"><rect x="14" y="74" width="132" height="166" fill="var(--m)"/><path d="M6 76h148l-12-24H18z" fill="#C0563A"/><path d="M6 76h148l-2-5H8z" fill="#8F3A26"/><rect x="14" y="76" width="132" height="8" opacity=".16"/><path d="M30 94h30v50H30zM98 94h30v50H98z" fill="#fff"/><path d="M33 97h24v47H33zM101 97h24v47h-24zM18 144h122v6H18z" fill="var(--z)"/><path d="M20 124h118M24 124v20M33 124v20M42 124v20M51 124v20M60 124v20M69 124v20M78 124v20M87 124v20M96 124v20M105 124v20M114 124v20M123 124v20M132 124v20" stroke="var(--z)" stroke-width="3"/><rect x="14" y="150" width="132" height="9" opacity=".14"/><rect x="14" y="220" width="132" height="20" fill="var(--z)"/><path d="M24 172h56v68H24z" fill="#fff"/><path d="M28 176h48v64H28z" fill="#D8D2C8"/><path d="M28 188h48M28 200h48M28 212h48M28 224h48" stroke="#A9A297" stroke-width="2"/><path d="M96 166h32v74H96z" fill="#fff"/><path d="M100 170h24v70h-24z" fill="var(--z)"/><rect x="134" y="76" width="12" height="164" opacity=".12"/></g>
+<g id="f-torre"><rect x="28" y="14" width="104" height="226" fill="var(--m)"/><rect x="22" y="8" width="116" height="8" fill="var(--z)"/><path d="M40 28h28v22H40zM40 66h28v22H40zM82 66h28v22H82zM82 104h28v22H82zM40 142h28v22H40zM82 142h28v22H82z" fill="#22333C"/><path d="M82 28h28v22H82zM40 104h28v22H40z" fill="#FFE7A3"/><path d="M36 50h36M78 50h36M36 88h36M78 88h36M36 126h36M78 126h36M36 164h36M78 164h36" stroke="var(--z)" stroke-width="8"/><rect x="28" y="184" width="104" height="8" fill="var(--z)"/><rect x="42" y="198" width="76" height="42" fill="#22333C"/><path d="M80 198v42M61 198v42M99 198v42" stroke="#fff" stroke-width="2"/><rect x="118" y="16" width="14" height="224" opacity=".14"/></g>
+<g id="f-bloque"><rect x="8" y="62" width="144" height="178" fill="var(--m)"/><rect x="58" y="50" width="44" height="190" fill="var(--z)"/><path d="M18 76h30v24H18zM112 76h30v24h-30zM112 118h30v24h-30zM18 160h30v24H18zM18 202h30v24H18zM112 202h30v24h-30z" fill="#22333C"/><path d="M18 118h30v24H18zM112 160h30v24h-30z" fill="#FFE7A3"/><path d="M68 66h24v16H68zM68 108h24v16H68zM68 150h24v16H68zM66 196h28v44H66z" fill="#fff"/><path d="M70 200h20v40H70z" fill="#22333C"/><path d="M8 110h50M102 110h50M8 152h50M102 152h50M8 194h50M102 194h50" stroke="#fff" stroke-width="3" opacity=".6"/><rect x="140" y="62" width="12" height="178" opacity=".12"/></g>
+<g id="f-lote"><path d="M0 214c40-10 110-8 160-2v28H0z" fill="#6FA35A"/><path d="M46 220v-70" stroke="#6B4630" stroke-width="7"/><circle cx="46" cy="132" r="30" fill="#2F6B45"/><circle cx="37" cy="124" r="18" fill="#438A5B"/><path d="M6 204v36M38 204v36M70 204v36M102 204v36M134 204v36M156 204v36M0 212h160M0 226h160" stroke="#fff" stroke-width="4"/><path d="M100 212v-44M140 212v-44" stroke="#6B4630" stroke-width="4"/><path d="M90 142h60v32H90z" fill="#fff"/><text x="120" y="164" text-anchor="middle" font-family="Onest,sans-serif" font-weight="800" font-size="17" fill="#22333C">Lote</text></g>
+<g id="f-local"><rect x="10" y="112" width="140" height="128" fill="var(--m)"/><rect x="6" y="104" width="148" height="10" fill="var(--z)"/><path d="M22 122h116v16H22z" fill="#fff"/><path d="M14 146h132l8 26H6z" fill="var(--z)"/><path d="M36 146h22l-2 26H31zM80 146h22l3 26H80zM124 146h22l8 26h-24z" fill="#fff" opacity=".85"/><path d="M20 180h76v60H20z" fill="#D8D2C8"/><path d="M20 192h76M20 204h76M20 216h76M20 228h76" stroke="#A9A297" stroke-width="2"/><path d="M106 180h32v60h-32z" fill="#22333C"/><rect x="138" y="114" width="12" height="126" opacity=".12"/></g>
+</defs></svg>
 <div id="app">
   <header class="top" id="top">
     <div class="top-row">
@@ -264,21 +345,21 @@ nav.bottom button.on .i{filter:none;opacity:1}
         <h1 id="t-titulo">Remates</h1>
         <div class="sub" id="t-sub"></div>
       </div>
-      <button class="icon-btn" id="b-ajustes" onclick="ir('ajustes')" aria-label="Ajustes">⚙️</button>
+      <button class="icon-btn" id="b-ajustes" onclick="ir('ajustes')" aria-label="Ajustes"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M5.600 18.400l2.100-2.100M16.300 7.700l2.100-2.100"/></svg></button>
     </div>
   </header>
   <main id="vista"></main>
 </div>
 <div id="mapa" class="hidden"></div>
 <div class="map-tools hidden" id="map-tools">
-  <button class="icon-btn" onclick="mapaMiUbicacion()" aria-label="Mi ubicación">📍</button>
-  <button class="icon-btn" onclick="mapaAjustar()" aria-label="Ver todos">🗺️</button>
+  <button class="icon-btn" onclick="mapaMiUbicacion()" aria-label="Mi ubicación"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.500"/></svg></button>
+  <button class="icon-btn" onclick="mapaAjustar()" aria-label="Ver todos"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg></button>
 </div>
 <nav class="bottom"><div class="in" id="nav">
-  <button data-v="lista" onclick="ir('lista')"><span class="i">📋</span>Remates</button>
-  <button data-v="mapa" onclick="ir('mapa')"><span class="i">🗺️</span>Mapa</button>
-  <button data-v="cerca" onclick="ir('cerca')"><span class="i">📍</span>Cerca</button>
-  <button data-v="favs" onclick="ir('favs')"><span class="i">⭐</span>Favoritos</button>
+  <button data-v="lista" onclick="ir('lista')"><span class="i"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg></span>La cuadra</button>
+  <button data-v="mapa" onclick="ir('mapa')"><span class="i"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg></span>Mapa</button>
+  <button data-v="cerca" onclick="ir('cerca')"><span class="i"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.500"/></svg></span>Cerca</button>
+  <button data-v="favs" onclick="ir('favs')"><span class="i"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z"/></svg></span>Guardados</button>
 </div></nav>
 <div class="scrim" id="scrim" onclick="cerrar()"></div>
 <section class="sheet" id="sheet"><div class="in" id="ficha"></div></section>
@@ -309,7 +390,24 @@ const ACENTOS={BOGOTA:'Bogotá',MEDELLIN:'Medellín',CUCUTA:'Cúcuta',IBAGUE:'Ib
   ZIPAQUIRA:'Zipaquirá',FUSAGASUGA:'Fusagasugá',CHIA:'Chía',SOGAMOSO:'Sogamoso',TULUA:'Tuluá',GIRARDOT:'Girardot',FACATATIVA:'Facatativá',
   QUIBDO:'Quibdó',SINCELEJO:'Sincelejo',ENVIGADO:'Envigado',BUCARAMANGA:'Bucaramanga',RIOHACHA:'Riohacha',CARTAGENA:'Cartagena'};
 
-const S={datos:[],meta:null,vista:'lista',chip:'todos',ciudad:'',q:'',orden:'score',limite:40,favs:{},notas:{},chk:{},radio:10,pos:null,sel:null};
+/* ---------------- la cuadra: cada remate es una casa, un edificio, un local o un lote ----------------
+   Los dibujos no son el inmueble: el tipo sale del aviso y el color, del código (siempre el mismo para cada remate). */
+const FR_PAL=[['#F08A6B','#7A2438'],['#F6C445','#1F5F8B'],['#8CCDC2','#27566B'],['#E8695A','#5B2348'],['#7FA9D6','#23407F'],['#D98B5F','#6B2E22'],['#EFE0B8','#2F6B55'],['#C7D98B','#7A2438'],['#F4D06F','#B2321F']];
+const FR_ALTO={casa:140,casa2:192,torre:236,bloque:194,lote:142,local:140};
+function frHash(s){ let h=7; for(const c of String(s||'')) h=(h*31+c.charCodeAt(0))>>>0; return h; }
+function frTipo(tipo,h){ const t=String(tipo||'').toLowerCase();
+  return /lote|finca/.test(t)?'lote':/local|oficina|bodega|garaje|parqueadero/.test(t)?'local':/apart/.test(t)?(h%2?'torre':'bloque'):(h%2?'casa':'casa2'); }
+// recorte=true: solo el dibujo, sin el cielo de encima (tarjetas y ficha)
+function frente(tipo,clave,recorte){ const h=frHash(clave), f=frTipo(tipo,h>>3), [m,z]=FR_PAL[h%FR_PAL.length], a=recorte?FR_ALTO[f]:240;
+  return `<svg class="fr" viewBox="0 ${240-a} 160 ${a}" preserveAspectRatio="xMidYMax meet" style="--m:${m};--z:${z}" aria-hidden="true"><use href="#f-${f}"/></svg>`; }
+const MONTES='<svg class="montes" viewBox="0 0 390 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90C50 40 110 30 160 62c50 30 100-42 160-38 30 2 50 20 70 32v114H0z" fill="#9FD0DE"/><path d="M0 128c70-32 150-2 220-24 70-20 120 0 170-10v76H0z" fill="#7DBDB4"/></svg>';
+const FR_PASOS=[20,30,40,50,60,70,80,90,100,110,125,150,175,200,250,300,400,500,750,1000,2000];
+const IC={'casa': '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></svg>', 'mapa': '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>', 'pin': '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.500"/></svg>', 'fav': '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z"/></svg>', 'carro': '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v2M17 16v2"/></svg>', 'ojo': '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.800"/></svg>', 'reloj': '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.500"/><path d="M12 9v4l3 2M5 3L2.500 5.500M19 3l2.500 2.500"/></svg>', 'lupa': '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l5 5"/></svg>'};
+const S={datos:[],meta:null,vista:'lista',chip:'todos',ciudad:'',q:'',orden:'score',limite:40,favs:{},notas:{},chk:{},radio:10,pos:null,sel:null,plata:100,casa:null};
+// la plata y la ciudad se recuerdan en este teléfono: casi siempre se busca donde uno vive
+try{ const g=JSON.parse(localStorage.getItem('remates-busco')||'{}'); if(FR_PASOS.includes(g.plata)) S.plata=g.plata; S.ciudad=g.ciudad||''; }catch(e){}
+const recordar=()=>{ try{ localStorage.setItem('remates-busco',JSON.stringify({plata:S.plata,ciudad:S.ciudad})); }catch(e){} };
+const mirarCiudad=()=>{ if(S.ciudad&&!S.datos.some(r=>ciudad(r)===S.ciudad&&!pasado(r))) S.ciudad=''; };
 
 /* ---------------- guardar en el teléfono (IndexedDB; si no se puede, queda en memoria) ---------------- */
 const DB={db:null,
@@ -343,7 +441,7 @@ const ARCH={lista:[],actual:null,
   async usar(id){
     const d=await DB.get('arch:'+id); if(!d){ toast('No encontré ese archivo'); return; }
     S.datos=ajustar(d.remates,d.meta&&d.meta.version); S.meta=d.meta; this.actual=id;
-    await DB.set('datos',d); await this.grabar(); toast(`${d.remates.length} remates`); S.chip='todos'; S.ciudad=''; ir('lista'); },
+    await DB.set('datos',d); await this.grabar(); toast(`${d.remates.length} remates`); S.chip='todos'; S.casa=null; mirarCiudad(); ir('lista'); },
   async borrar(id){
     const e=this.lista.find(x=>x.id===id); if(!e) return;
     if(!confirm(`¿Borrar "${e.nombre}" de este teléfono?\n\nTus favoritos y notas no se borran.`)) return;
@@ -357,9 +455,9 @@ const ARCH={lista:[],actual:null,
 
 function toast(t,ms){ const e=$('toast'); e.textContent=t; e.classList.remove('hidden'); clearTimeout(toast._t); toast._t=setTimeout(()=>e.classList.add('hidden'),ms||2600); }
 // Versión de la app: súbela junto con VERSION de sw.js en cada cambio. Avisa una vez cuando el teléfono recibe una nueva.
-const APP_V=14;
+const APP_V=17;
 function avisarVersion(){ let antes=null; try{ antes=localStorage.getItem('remates-app-v'); localStorage.setItem('remates-app-v',String(APP_V)); }catch(e){}
-  if(antes&&antes!==String(APP_V)) setTimeout(()=>toast(`✅ App actualizada a la versión ${APP_V}`,6000),800); }
+  if(antes&&antes!==String(APP_V)) setTimeout(()=>toast(`App actualizada a la versión ${APP_V}`,6000),800); }
 
 /* ---------------- utilidades de remates ---------------- */
 function fechaDe(r){ const m=String(r.fecha||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m?new Date(+m[3],+m[2]-1,+m[1]):null; }
@@ -388,16 +486,19 @@ function alertaBase(r){
 function distKm(a,b,c,d){ const R=6371,t=x=>x*Math.PI/180; const h=Math.sin(t(c-a)/2)**2+Math.cos(t(a))*Math.cos(t(c))*Math.sin(t(d-b)/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
 
 /* ---------------- filtros ---------------- */
-const CHIPS=[['todos','Todos'],['buenas','⭐ Buenas'],['semana','⏰ Esta semana'],['facil','🟢 Fácil'],['audiencia','🎥 Con enlace'],['susp','⏸ Suspendidos'],['pasados','🕘 Ya pasaron']];
+const CHIPS=[['todos','Todos'],['alcanza','Me alcanza'],['buenas','Buenas'],['semana','Esta semana'],['facil','Fácil'],['audiencia','Con enlace'],['susp','Suspendidos'],['pasados','Ya pasaron']];
+// lo que necesitas en total: oferta mínima + impuesto, honorarios y registro (y el predial que debe, si se conoce)
+const totalDe=r=>r.total||(r.post?Math.round(r.post*1.1):0);
+const alcanza=r=>{ const t=totalDe(r); return t>0&&t<=S.plata*1e6; };
 function cumple(r,c){ const d=dias(r);
-  return c==='todos'||(c==='buenas'&&(r.rec==='[COMPRAR]'||r.rec==='[COMPRAR-DD]'))||(c==='semana'&&d!==null&&d>=0&&d<=7)
+  return c==='todos'||(c==='alcanza'&&alcanza(r))||(c==='buenas'&&(r.rec==='[COMPRAR]'||r.rec==='[COMPRAR-DD]'))||(c==='semana'&&d!==null&&d>=0&&d<=7)
     ||(c==='facil'&&r.comp==='Baja')||(c==='audiencia'&&r.aud)||(c==='susp'&&r.susp)||(c==='pasados'&&d!==null&&d<0); }
-// Los remates cuya fecha ya pasó no salen en la lista ni en el mapa (solo en "🕘 Ya pasaron" y en Favoritos)
+// Los remates cuya fecha ya pasó no salen en la lista ni en el mapa (solo en "Ya pasaron" y en Guardados)
 const pasado=r=>{ const d=dias(r); return d!==null&&d<0; };
 function filtrar(lista,chip){ const q=sinT(S.q).trim(); const c=chip||S.chip;
   return lista.filter(r=>cumple(r,c)&&(c==='pasados'||!pasado(r))&&(!S.ciudad||ciudad(r)===S.ciudad)
     &&(!q||sinT([r.tit,r.dir,r.barrio,r.muni,r.juz,r.mat,r.rad,r.cod].join(' ')).includes(q))); }
-function ordenar(l){ const k=S.orden; const v=r=>k==='score'?-(r.score||0):k==='fecha'?(fechaDe(r)||new Date(2999,0)).getTime():k==='barato'?(r.post||r.aval||9e15):k==='desc'?-(r.desc||-999):0;
+function ordenar(l){ const k=S.orden; const v=r=>k==='score'?-(r.score||0):k==='fecha'?(fechaDe(r)||new Date(2999,0)).getTime():k==='barato'?(totalDe(r)||r.aval||9e15):k==='desc'?-(r.desc||-999):0;
   return l.slice().sort((a,b)=>v(a)-v(b)); }
 
 /* ---------------- vistas ---------------- */
@@ -413,24 +514,24 @@ function cabecera(t,sub){ $('t-titulo').textContent=t; $('t-sub').textContent=su
 function pintarVacio(){
   cabecera('Remates','');
   $('vista').innerHTML=`<div class="vacio">
-    <div class="logo">🏛️</div>
+    <div class="logo" style="padding:12px 12px 0">${frente('casa','inicio',true)}</div>
     <h2>Tus remates en el celular</h2>
     <p>Abre el archivo que crea el programa del computador y revisa los remates donde estés: lista, mapa, cerca de ti y favoritos.</p>
-    <button class="btn" onclick="$('archivo').click()">📂 Abrir archivo de remates</button>
+    <button class="btn" onclick="$('archivo').click()">Abrir archivo de remates</button>
     <ol class="pasos">
-      <li>En el computador: <b>Mis remates → 📱 Para el celular</b>.</li>
+      <li>En el computador: <b>Mis remates → Para el celular</b>.</li>
       <li>Pasa el archivo al teléfono: WhatsApp a ti mismo, Google Drive o cable.</li>
       <li>En WhatsApp abre el archivo, toca <b>⋮ → Compartir</b> y elige <b>Remates</b>. O aquí toca <b>Abrir archivo</b> y búscalo en <b>Descargas</b>.</li>
     </ol>
-    <div class="seguro"><span>🔒</span><span>Los remates, tus favoritos y tus notas se guardan <b>solo en este teléfono</b>. La app no tiene cuentas ni envía tus datos a ningún servidor. El archivo no trae nombres de las partes del proceso.</span></div>
+    <div class="seguro"><span>Los remates, tus favoritos y tus notas se guardan <b>solo en este teléfono</b>. La app no tiene cuentas ni envía tus datos a ningún servidor. El archivo no trae nombres de las partes del proceso.</span></div>
   </div>`;
 }
 
 function chipsHTML(base){ return `<div class="chips">${CHIPS.map(([k,t])=>{const n=filtrar(base,k).length;
-  return `<button class="chip ${S.chip===k?'on':''}" onclick="S.chip='${k}';S.limite=40;pintarLista()">${t}<b>${n}</b></button>`;}).join('')}</div>`; }
+  return `<button class="chip ${S.chip===k?'on':''}" onclick="S.chip='${k}';S.limite=40;refrescarLista()">${t}<b>${n}</b></button>`;}).join('')}</div>`; }
 
 function ciudadHTML(){
-  return `<div class="cb"><input id="cb" autocomplete="off" spellcheck="false" placeholder="Todas las ciudades · escribe…" value="${esc(S.ciudad)}"
+  return `<div class="cb">${IC.pin}<input id="cb" autocomplete="off" spellcheck="false" placeholder="Todas las ciudades · escribe…" value="${esc(S.ciudad)}"
     oninput="cbAbrir()" onfocus="this.select();cbAbrir(true)" onblur="setTimeout(cbCerrar,180)" onkeydown="if(event.key==='Enter'){event.preventDefault();cbElegir(cbAbrir.vis[0]);}">
     ${S.ciudad?`<button class="x" onclick="cbElegir('')" aria-label="Quitar ciudad">✕</button>`:''}<div class="cb-lista hidden" id="cb-l"></div></div>`;
 }
@@ -444,36 +545,63 @@ function cbAbrir(todo){ const q=todo?'':sinT($('cb').value).trim(); const cuenta
       :'<div class="cb-op dim">No hay remates en esa ciudad</div>');
   l.classList.remove('hidden'); }
 function cbCerrar(){ const l=$('cb-l'); if(l) l.classList.add('hidden'); const i=$('cb'); if(i&&i.value!==S.ciudad) i.value=S.ciudad; }
-function cbElegir(c){ if(c===undefined) return; S.ciudad=c||''; S.limite=40; $('cb')&&$('cb').blur(); if(S.vista==='mapa') pintarMapa(); else pintarLista(); }
+function cbElegir(c){ if(c===undefined) return; S.ciudad=c||''; S.casa=null; S.limite=40; recordar(); $('cb')&&$('cb').blur(); if(S.vista==='mapa') pintarMapa(); else { pintarLista(); window.scrollTo(0,0); } }
 
-const MODAL={VIRTUAL:['💻','Virtual','p-in'],PRESENCIAL:['🏛','Presencial','p-wa'],MIXTA:['🔀','Mixta','p-in'],'':['❔','Sin confirmar','']};
+const MODAL={VIRTUAL:['','Virtual','p-in'],PRESENCIAL:['','Presencial','p-wa'],MIXTA:['','Mixta','p-in'],'':['','Virtual o presencial: sin confirmar','']};
 const modOf=r=>MODAL[r.mod||'']||MODAL[''];
+// ¿El juzgado confirma el remate? (lo calcula el programa del PC)
+const VCOL={g:'var(--ok)',y:'var(--wa)',r:'var(--ba)',n:'var(--mu)'};
+const vCorta=r=>/^Remate ordenado/.test(r.ver)?'Remate ordenado':r.verC==='g'?'Fecha confirmada':r.verC==='r'?'No va':'Fecha por confirmar';
 function tarjeta(r){ const [ic,tn]=tipo(r); const rec=REC[r.rec]||['—','s-gr','']; const n=NIVEL[r.comp]; const al=alertaPrincipal(r); const fav=S.favs[r.id];
   return `<div class="card" onclick="abrir('${esc(r.id)}')">
-    <button class="star ${fav?'on':''}" onclick="event.stopPropagation();favorito('${esc(r.id)}',this)" aria-label="Favorito">${fav?'★':'☆'}</button>
-    <div class="rc"><div><div class="score ${rec[1]}">${r.score??'—'}</div></div>
-    <div style="min-width:0"><h3>${ic} ${tn}${r.area?' · '+m2(r.area):''} · ${esc(ciudad(r))}</h3>
+    <button class="star ${fav?'on':''}" onclick="event.stopPropagation();favorito('${esc(r.id)}',this)" aria-label="Favorito">${IC.fav}</button>
+    <div class="rc"><div><div class="casita">${frente(r.tipo,r.id,true)}</div><div class="score ${rec[1]}" title="Puntaje de 0 a 100">${r.score??'—'}</div></div>
+    <div style="min-width:0"><div class="plata">${totalDe(r)?M(totalDe(r))+' <small>en total</small>':'<small>El aviso no trae avalúo</small>'}</div><h3>${tn}${r.area?' de '+m2(r.area):''} en ${esc(ciudad(r))}</h3>
       <div class="dir">${esc(bonitoDir(r.dir))}</div>
-      <div class="row2"><span>📅 ${fechaCorta(r)} · ${cuando(r)}</span></div>
+      <div class="row2"><span>${fechaCorta(r)}, ${cuando(r)}</span></div>
       <div class="row2"><span>Avalúo <span class="v">${M(r.aval)}</span></span><span>Postura <span class="v">${M(r.post)}</span></span></div>
-      <div class="pills"><span class="pill ${rec[2]}">${rec[0]}</span>${n?`<span class="pill ${n[1]}">${n[0]}</span>`:''}${PROC[r.proc]?`<span class="pill">${PROC[r.proc]}</span>`:''}<span class="pill ${modOf(r)[2]}">${modOf(r)[0]} ${modOf(r)[1]}</span>${r.aud?'<span class="pill p-in">🎥 Audiencia</span>':''}</div>
+      <div class="pills">${r.ver&&r.verC!=='n'?`<span class="pill ${({g:'p-ok',y:'p-wa',r:'p-ba'})[r.verC]}">${vCorta(r)}</span>`:''}<span class="pill ${rec[2]}">${rec[0]}</span>${n?`<span class="pill ${n[1]}">${n[0]}</span>`:''}${PROC[r.proc]?`<span class="pill">${PROC[r.proc]}</span>`:''}<span class="pill ${modOf(r)[2]}">${modOf(r)[1]}</span>${r.aud?'<span class="pill p-in">Con enlace</span>':''}</div>
       ${al?`<div class="alerta ${al[1]}">⚠ ${esc(al[0])}</div>`:''}
     </div></div></div>`; }
 
+/* ---------------- la cuadra (inicio) ---------------- */
+// Hasta 12 remates en fila, del más barato al más caro: los mejores que alcanzas y los 3 siguientes en gris. Con ciudad, hasta 20.
+function calleDe(){ const l=filtrar(S.datos).filter(r=>totalDe(r)&&!r.susp); const ok=l.filter(alcanza).sort((a,b)=>(b.score||0)-(a.score||0));
+  const mas=l.filter(r=>!alcanza(r)).sort((a,b)=>totalDe(a)-totalDe(b)); const n=S.ciudad?20:12;
+  const van=ok.slice(0,n-Math.min(3,mas.length)); return {n:ok.length,van:van.concat(mas.slice(0,Math.max(3,n-van.length))).sort((a,b)=>totalDe(a)-totalDe(b)),mejor:van.find(r=>!r.cuota)||van[0]}; }
+function cuadraHTML(){ return `<section class="cua">${MONTES}<div class="cua-c"><h2 id="cua-t"></h2>${ciudadHTML()}
+    <div><label for="cua-r">Mueve lo que tienes en total</label><input id="cua-r" type="range" min="0" max="${FR_PASOS.length-1}" step="1" value="${Math.max(0,FR_PASOS.indexOf(S.plata))}" aria-valuetext="${S.plata} millones" oninput="ponerPlata(this)" onchange="recordar();refrescarLista()"></div></div>
+    <div class="calle" id="calle-c"><div id="calle"></div></div></section><div class="cua-s" id="cua-s"></div>`; }
+function ponerPlata(e){ S.plata=FR_PASOS[+e.value]; e.setAttribute('aria-valuetext',S.plata+' millones'); pintarCalle(); }
+function elegirCasa(id){ S.casa=id; pintarCalle(); }
+function pintarCalle(centrar){ if(!$('calle')) return; const {n,van,mejor}=calleDe(); const donde=S.ciudad?' en '+esc(S.ciudad):'';
+  const sp=van.length?0:filtrar(S.datos).filter(r=>!r.susp).length;
+  $('cua-t').innerHTML=sp?`${sp===1?'Hay un remate':'Hay '+sp+' remates'}${donde}, sin precio en el aviso`:`Con $${S.plata.toLocaleString('es-CO')} millones ${n?`te alcanza para ${n===1?'un remate':n+' remates'}`:'aún no te alcanza ninguno'}${donde}`;
+  let s=van.find(r=>r.id===S.casa)||mejor||van[0];
+  $('calle').innerHTML=van.length?van.map(r=>{ const t=totalDe(r), ok=alcanza(r); return `<button class="fren ${ok?'':'no'} ${r===s?'on':''}" onclick="elegirCasa('${esc(r.id)}')" aria-pressed="${r===s}" aria-label="${esc(tipo(r)[1]+' en '+ciudad(r))}, ${M(t)}">
+      <div class="d">${frente(r.tipo,r.id)}</div><div class="p"><b>${ok?M(t):'Faltan '+M(Math.max(1e6,t-S.plata*1e6))}</b><span>${esc(ciudad(r))}</span></div></button>`; }).join('')
+    :`<div class="cua-nada">${sp?'Míralo en la lista de abajo y pide el avalúo en el juzgado.':S.ciudad?`No hay remates con precio en ${esc(S.ciudad)} con estos filtros. Prueba otra ciudad o mira los que hay <b>Cerca</b>.`:'No hay remates con precio con estos filtros.'}</div>`;
+  if(!s){ $('cua-s').innerHTML=''; return; }
+  const al=alertaPrincipal(s), fav=S.favs[s.id];
+  $('cua-s').innerHTML=`<h3>${tipo(s)[1]}${s.area?' de '+m2(s.area):''} en ${esc(ciudad(s))}</h3><div class="muted">${esc(bonitoDir(s.dir))}</div>
+    <div style="margin-top:4px"><b>${fechaCorta(s)}</b>, ${cuando(s)}${s.ver?`. <b style="color:${VCOL[s.verC]}">${esc(s.ver)}</b>`:''}</div>
+    ${al?`<div class="alerta ${al[1]}">⚠ ${esc(al[0])}</div>`:''}
+    <div class="dos"><div>Para participar<b>${M(s.dep||(s.aval||0)*.4)}</b></div><div>Si ganas, en total<b>${M(totalDe(s))}</b></div></div>
+    <div class="bots"><button class="btn" onclick="abrir('${esc(s.id)}')">Ver ficha</button><button class="btn" onclick="favorito('${esc(s.id)}');pintarCalle()">${fav?'Guardado':'Guardar'}</button></div>`;
+  if(centrar){ const b=$('calle').querySelector('.on'), c=$('calle-c'); if(b) c.scrollLeft=b.offsetLeft-(c.clientWidth-b.offsetWidth)/2; } }
 function pintarLista(){
   const base=S.datos; const l=ordenar(filtrar(base));
-  cabecera('Remates',`${l.length} de ${base.length}${ARCH.lista.length>1?` · ${ARCH.lista.length} archivos (⚙️)`:''}`);
-  $('vista').innerHTML=`<div class="filtros"><div class="search"><input id="q" type="search" placeholder="Dirección, barrio, juzgado, matrícula…" value="${esc(S.q)}" oninput="S.q=this.value;S.limite=40;refrescarLista()"></div>
-    ${ciudadHTML()}</div><div id="chips">${chipsHTML(base)}</div>
+  cabecera('Remates',`${l.length} de ${base.length}${ARCH.lista.length>1?` · ${ARCH.lista.length} archivos`:''}`);
+  $('vista').innerHTML=`${cuadraHTML()}<div class="tit2">Todos los remates</div><div class="search">${IC.lupa}<input id="q" type="search" placeholder="Dirección, barrio, juzgado, matrícula…" value="${esc(S.q)}" oninput="S.q=this.value;S.limite=40;refrescarLista()"></div><div id="chips">${chipsHTML(base)}</div>
     <div class="bar"><span id="n">${l.length} remates</span><select onchange="S.orden=this.value;refrescarLista()">
-      ${[['score','Mejor puntaje'],['fecha','Más próximos'],['barato','Postura más baja'],['desc','Mayor descuento']].map(([k,t])=>`<option value="${k}" ${S.orden===k?'selected':''}>${t}</option>`).join('')}</select></div>
+      ${[['score','Mejor puntaje'],['fecha','Más próximos'],['barato','Más barato primero'],['desc','Mayor descuento']].map(([k,t])=>`<option value="${k}" ${S.orden===k?'selected':''}>${t}</option>`).join('')}</select></div>
     <div class="list" id="lista"></div>`;
-  refrescarLista(true);
+  refrescarLista(); pintarCalle(true);
 }
-function refrescarLista(){ const l=ordenar(filtrar(S.datos)); $('n').textContent=l.length+' remates'; $('chips').innerHTML=chipsHTML(S.datos);
+function refrescarLista(){ const l=ordenar(filtrar(S.datos)); $('n').textContent=l.length===1?'1 remate':l.length+' remates'; $('chips').innerHTML=chipsHTML(S.datos);
   $('lista').innerHTML=l.slice(0,S.limite).map(tarjeta).join('')+(l.length>S.limite?`<button class="mas" onclick="S.limite+=40;refrescarLista()">Ver más (${l.length-S.limite})</button>`:'')
     +(l.length?'':'<div class="vacio"><p>No hay remates con estos filtros.</p></div>');
-  cabecera('Remates',`${l.length} de ${S.datos.length}`); }
+  cabecera('Remates',`${l.length} de ${S.datos.length} remates`); pintarCalle(); }
 
 /* ---------------- ficha ---------------- */
 function fila(l,v){ return v===undefined||v===null||v===''?'':`<div class="fila"><span>${l}</span><span>${v}</span></div>`; }
@@ -486,6 +614,15 @@ const CHECK=[['tradicion','Pedí el certificado de tradición y libertad'],['vis
 // (ahí se toca la foto de la calle).
 function streetView(r){ return r.lat!=null?`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${r.lat},${r.lon}`
   :`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([r.dir,ciudad(r),'Colombia'].join(', '))}`; }
+// Los pagos en orden. El saldo y el impuesto del 5 % se pagan en los 5 días siguientes al remate (art. 453 del Código General del Proceso).
+function camino(r){ const f=fechaDe(r), dm=f?f.toLocaleDateString('es-CO',{day:'numeric',month:'long'}):'', larga=f?may(f.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})):'Sin fecha todavía';
+  const dep=r.dep||(r.aval||0)*.4, imp=r.imp||(r.post||0)*.05, resto=Math.max(0,(r.post||0)-dep)+imp, fin=Math.max(0,totalDe(r)-(r.post||0)-imp), hay=r.aval&&r.post;
+  const c=VCOL[r.verC]||VCOL.n; const paso=(col,t,p,x,u)=>`<i class="${u?'fin':''}" style="--c:${col}"></i><div><strong>${t}</strong>${p?`<div class="pl">${COP(p)}</div>`:''}${x}</div>`;
+  return `<h3 class="h4g">El camino hasta las llaves</h3><div class="cam">
+    ${hay?paso('#0E5A47',dm?'Antes del '+dm:'Antes del remate',dep,'Depósito en el Banco Agrario, el 40 % del avalúo. Vuelve a ti si no ganas.'):''}
+    ${paso('#E4503A',larga+(r.hora?', '+esc(r.hora):f?', hora por confirmar':''),0,`${cuando(r)}. ${modOf(r)[1]}${r.modn?': '+esc(r.modn):''}.${r.ver?`<div style="color:${c};font-weight:700">${esc(r.ver)}</div><div class="muted" style="font-size:13px">${esc(r.verT||'')}</div>`:''}${hay?`<div>Oferta mínima: <b>${COP(r.post)}</b>, el ${r.postPct||70} % del avalúo de ${COP(r.aval)}.</div>`:''}`,!hay)}
+    ${hay?paso('#7DBDB4','Si ganas, en los 5 días siguientes',resto,'El resto de tu oferta y el impuesto del remate, el 5 %.'):''}
+    ${hay?paso('#F6C445','Para ponerlo a tu nombre',fin,`Honorarios y registro, valor estimado.${r.dPred?` Incluye ${COP(r.dPred)} de predial atrasado.`:' Averigua si debe predial o administración: no están incluidos.'}`,true):''}</div>`; }
 function abrir(id){ const r=S.datos.find(x=>x.id===id); if(!r) return; S.sel=id; const [ic,tn]=tipo(r); const rec=REC[r.rec]||['—','s-gr',''];
   const n=NIVEL[r.comp]; const al=alertaPrincipal(r); const fav=S.favs[r.id]; const ch=S.chk[r.id]||{};
   const dep=r.aval?Math.round(r.aval*0.4):null;
@@ -493,37 +630,34 @@ function abrir(id){ const r=S.datos.find(x=>x.id===id); if(!r) return; S.sel=id;
   const llegar=`https://www.google.com/maps/dir/?api=1&destination=${ub}`;
   const calle=streetView(r);
   $('ficha').innerHTML=`
-  <div class="sh-top"><button class="icon-btn" onclick="cerrar()" aria-label="Volver">←</button><div class="t">${rec[0]} · puntaje ${r.score??'—'}/100</div>
-    <button class="icon-btn" onclick="compartir()" aria-label="Compartir">↗</button></div>
+  <div class="sh-top"><button class="icon-btn" onclick="cerrar()" aria-label="Volver"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="t">${rec[0]} · puntaje ${r.score??'—'}/100</div>
+    <button class="icon-btn" onclick="compartir()" aria-label="Compartir"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v7h14v-7"/></svg></button></div>
+  <div class="esc">${MONTES}<div class="d">${frente(r.tipo,r.id,true)}</div><small>Dibujo, no es el inmueble</small></div>
   <div class="pills"><span class="pill ${rec[2]}">${rec[0]}</span>${n?`<span class="pill ${n[1]}">Después de comprar: ${n[0]}</span>`:''}${PROC[r.proc]?`<span class="pill">${PROC[r.proc]}</span>`:''}</div>
   ${r.aj?`<div class="dim" style="font-size:12px;margin-top:6px">⚠ Puntaje ${esc(r.aj)}</div>`:''}
-  <div class="f-h1">${ic} ${tn}${r.area?' · '+m2(r.area):''}</div>
+  <h2 class="f-h1">${tn}${r.area?' de '+m2(r.area):''}</h2>
   <div class="f-dir">${esc(bonitoDir(r.dir))}${r.barrio?', '+esc(r.barrio):''} · ${esc(ciudad(r))}</div>
+  ${totalDe(r)?`<div class="totalc"><span>En total necesitas</span><b>${COP(totalDe(r))}</b></div>`:`<div class="alerta y" style="margin-top:12px">⚠ El aviso no trae el avalúo: pídelo en el juzgado para saber cuánto necesitas</div>`}
   ${al?`<div class="alerta ${al[1]}" style="margin-top:12px">⚠ ${esc(al[0])}</div>`:''}
   ${r.alPub?`<div class="alerta" style="margin-top:8px">⚠ ${esc(r.alPub)}</div>`:''}
   ${r.alDir?`<div class="alerta y" style="margin-top:8px">⚠ ${esc(r.alDir)}</div>`:''}
   ${r.alDiv?`<div class="alerta y" style="margin-top:8px">⚠ ${esc(r.alDiv)}</div>`:''}
+  ${r.alMat?`<div class="alerta y" style="margin-top:8px">⚠ ${esc(r.alMat)}</div>`:''}
+  ${r.alSec?`<div class="alerta y" style="margin-top:8px">⚠ Secuestre: ${esc(r.alSec)}</div>`:''}
   ${r.otroP?`<div class="alerta" style="margin-top:8px">⚠ El inmueble aparece en otro proceso${r.otroPT?' ('+esc(r.otroPT)+')':''}: posible embargo de otro acreedor. Revisa el certificado de tradición. Radicado ${cp(r.otroP)}</div>`:''}
   ${r.riesRJ?`<div class="alerta" style="margin-top:8px">⚠ Riesgos en las actuaciones del proceso: ${esc(r.riesRJ)}</div>`:''}
   ${r.alAv?`<div class="alerta y" style="margin-top:8px">⚠ Avalúo frente al mercado: ${esc(r.alAv)}</div>`:''}
   ${r.fAnt?`<div class="alerta y" style="margin-top:8px">⚠ Remate reprogramado: antes era el ${esc(r.fAnt)}</div>`:''}
   ${r.dPred?`<div class="alerta y" style="margin-top:8px">⚠ ${esc(r.pEst||('Debe predial: '+COP(r.dPred)))}. Pregunta en el juzgado si se paga con el producto del remate.</div>`:''}
-  <div class="kpis">
-    <div class="kpi big"><div><div class="l">Remate</div><div class="v">${fechaCorta(r)}${r.hora?' · '+esc(r.hora):''}</div>
-      <div class="n">${modOf(r)[0]} ${modOf(r)[1]}${r.modn?' · '+esc(r.modn):''}</div></div><div style="text-align:right">${cuando(r)}</div></div>
-    <div class="kpi"><div class="l">Avalúo</div><div class="v">${M(r.aval)}</div></div>
-    <div class="kpi"><div class="l">Postura mínima</div><div class="v">${M(r.post)}</div><div class="n">${r.postPct||70} % del avalúo</div></div>
-    <div class="kpi"><div class="l">Consignar antes</div><div class="v">${M(dep)}</div><div class="n">40 % del avalúo</div></div>
-    <div class="kpi"><div class="l">Total estimado</div><div class="v">${M(r.total)}</div><div class="n">postura + impuestos y gastos${r.dPred?' + predial':''}</div></div>
-  </div>
+  ${camino(r)}
   <div class="acts">
-    <a class="act" href="${llegar}" target="_blank" rel="noopener"><span class="i">🚗</span>Cómo llegar</a>
-    <a class="act" href="${calle}" target="_blank" rel="noopener"><span class="i">🚶</span>Street View</a>
-    <button class="act ${fav?'on':''}" onclick="favorito('${esc(r.id)}');abrir('${esc(r.id)}')"><span class="i">${fav?'★':'☆'}</span>${fav?'Favorito':'Guardar'}</button>
-    <button class="act" onclick="calendario()"><span class="i">⏰</span>Recordarme</button>
-    <button class="act" onclick="verEnMapa('${esc(r.id)}')"><span class="i">🗺️</span>En el mapa</button>
+    <a class="act" href="${llegar}" target="_blank" rel="noopener"><span class="i">${IC.carro}</span>Cómo llegar</a>
+    <a class="act" href="${calle}" target="_blank" rel="noopener"><span class="i">${IC.ojo}</span>Ver la calle</a>
+    <button class="act ${fav?'on':''}" onclick="favorito('${esc(r.id)}');abrir('${esc(r.id)}')"><span class="i">${IC.fav}</span>${fav?'Guardado':'Guardar'}</button>
+    <button class="act" onclick="calendario()"><span class="i">${IC.reloj}</span>Recordarme</button>
+    <button class="act" onclick="verEnMapa('${esc(r.id)}')"><span class="i">${IC.mapa}</span>En el mapa</button>
   </div>
-  ${r.aud?`<a class="btn" style="margin-top:10px" href="${esc(r.aud)}" target="_blank" rel="noopener">🎥 Entrar a la audiencia</a>`:''}
+  ${r.aud?`<a class="btn" style="margin-top:10px" href="${esc(r.aud)}" target="_blank" rel="noopener">Entrar a la audiencia</a>`:''}
 
   <div class="sec"><h4>¿Cuánto necesito si ofrezco…?</h4><div class="box calc">
     <input id="oferta" inputmode="numeric" placeholder="Valor de tu oferta (ej. ${r.post?Math.round(r.post/1e6):100} millones)" oninput="calcular()">
@@ -531,7 +665,7 @@ function abrir(id){ const r=S.datos.find(x=>x.id===id); if(!r) return; S.sel=id;
 
   <div class="sec"><h4>Inmueble</h4><div class="box">
     ${fila('Matrícula',r.mat?cp(r.mat)+(r.matFuente==='internet'?' <span class="dim">(de internet, sin confirmar)</span>':''):'')}
-    ${r.origD?`<div style="margin:4px 0 10px;font-size:13.5px"><span class="dim">De dónde viene:</span> <b>${({Excel:'📄 ',Prensa:'📰 ','Rama Judicial':'⚖️ '})[r.orig]||''}${esc(r.origD)}</b>${r.compCon?`<div class="dim" style="font-size:12.5px;margin-top:3px">Completado con: ${esc(r.compCon.split('; ').join(' · '))}</div>`:''}</div>`:''}
+    ${r.origD?`<div style="margin:4px 0 10px;font-size:13.5px"><span class="dim">De dónde viene:</span> <b>${esc(r.origD)}</b>${r.compCon?`<div class="dim" style="font-size:12.5px;margin-top:3px">Completado con: ${esc(r.compCon.split('; ').join(' · '))}</div>`:''}</div>`:''}
     ${r.falt?`<div style="margin:4px 0 10px"><div class="dim" style="font-size:12.5px;margin-bottom:4px">Datos que faltan</div>${r.falt.split('; ').map(x=>`<span style="display:inline-block;font-size:12px;padding:3px 9px;border-radius:99px;background:var(--waBg);color:var(--wa);margin:0 5px 5px 0">${esc(x.replace(/ \(.*$/,''))}</span>`).join('')}</div>`:''}
     ${fila('Barrio',esc(r.barrio))}${fila('Estrato',r.estrato?esc(r.estrato)+(r.estN&&r.estN!=='unidad'?` <span class="dim">(del ${esc(r.estN)})</span>`:''):'')}
     ${fila('Tipo de predio',esc(r.tPred))}${fila('Avalúo catastral',r.avCat?COP(r.avCat):'')}${fila('Avalúo = catastral + 50 %',esc(r.a444))}${fila('Predial de un año',r.pAnual?COP(r.pAnual):'')}
@@ -567,7 +701,7 @@ function abrir(id){ const r=S.datos.find(x=>x.id===id); if(!r) return; S.sel=id;
   <div class="sec"><h4>Mis notas</h4><textarea rows="3" placeholder="Ej.: fui a verlo, buena zona, portería 24 h…" oninput="nota('${esc(r.id)}',this.value)">${esc(S.notas[r.id]||'')}</textarea></div>
 
   <div class="sec"><h4>Documentos y enlaces</h4><div class="box links">
-    ${[[r.aviso,'Aviso de remate'],[r.auto,'Último auto del juzgado'],[r.video,'🎥 Video del inmueble'],[r.expDig,'📂 Expediente digital'],
+    ${[[r.aviso,'Aviso de remate'],[r.auto,'Último auto del juzgado'],[r.video,'Video del inmueble'],[r.expDig,'Expediente digital'],
        [r.rad?'https://consultaprocesos.ramajudicial.gov.co/Procesos/NumeroRadicacion':'','Consulta de procesos (pega el radicado)'],
        [r.mat?'https://publicacionesprocesales.ramajudicial.gov.co/web/publicaciones-procesales/search?q='+encodeURIComponent('"'+String(r.mat).split(',')[0].trim()+'"'):'','Buscar la matrícula en la Rama Judicial'],
        [`https://www.google.com/maps/search/?api=1&query=${ub}`,'Google Maps'],[calle,'Street View (ver la calle)']]
@@ -595,7 +729,7 @@ function calcular(){ const r=S.datos.find(x=>x.id===S.sel); const v=parseFloat(S
     <p class="dim" style="font-size:12px;margin-top:6px">Valores aproximados. ${pred?'Incluye la deuda del predial según la Alcaldía; no incluye administración ni servicios.':(r.pEst?'El predial está al día. No incluye administración ni servicios.':'No incluye deudas del inmueble (predial, administración).')}</p>`; }
 
 function favorito(id,btn){ if(S.favs[id]) delete S.favs[id]; else S.favs[id]=Date.now(); guardarPersonal();
-  if(btn){ btn.classList.toggle('on',!!S.favs[id]); btn.textContent=S.favs[id]?'★':'☆'; } toast(S.favs[id]?'Guardado en favoritos':'Quitado de favoritos'); }
+  if(btn){ btn.classList.toggle('on',!!S.favs[id]); } toast(S.favs[id]?'Guardado':'Quitado de guardados'); }
 function nota(id,t){ if(t.trim()) S.notas[id]=t; else delete S.notas[id]; clearTimeout(nota._t); nota._t=setTimeout(guardarPersonal,400); }
 function marcar(id,k,v){ S.chk[id]=S.chk[id]||{}; S.chk[id][k]=v; guardarPersonal(); }
 
@@ -612,14 +746,14 @@ function calendario(){ const r=S.datos.find(x=>x.id===S.sel); const f=fechaDe(r)
   const marc=prev.sel||['P1D','PT1H','PT30M']; const h=horaDe(r);
   const w=document.createElement('div'); w.id='hoja-rec'; w.className='hoja-fondo'; w.onclick=e=>{ if(e.target===w) w.remove(); };
   w.innerHTML=`<div class="hoja" role="dialog" aria-label="Recordar el remate">
-    <h3>⏰ Recordarme este remate</h3>
+    <h3>Recordarme este remate</h3>
     <p class="dim">${fechaCorta(r)}${h?'':' · <b style="color:var(--wa)">el aviso no trae la hora: escríbela</b>'}</p>
     <label class="dim" for="rec-hora">Hora de la audiencia</label>
     <input id="rec-hora" type="time" value="${h||'09:00'}">
     <div class="dim" style="margin:12px 0 6px">Avísame</div>
     <div class="rec-ops">${AVISOS.map(([k,t])=>`<label class="rec-op"><input type="checkbox" value="${k}" ${marc.includes(k)?'checked':''}> ${t}</label>`).join('')}
       <label class="rec-op"><input type="checkbox" id="rec-otro-on"> Otro: <input id="rec-otro" type="number" min="1" max="10080" value="45" style="width:76px;padding:6px 8px"> min antes</label></div>
-    <button class="btn" style="margin-top:14px" onclick="crearRecordatorio()">📅 Agregar a mi calendario</button>
+    <button class="btn" style="margin-top:14px" onclick="crearRecordatorio()">Agregar a mi calendario</button>
     <a class="btn sec" style="margin-top:8px" id="rec-google" target="_blank" rel="noopener" onclick="setTimeout(()=>$('hoja-rec')&&$('hoja-rec').remove(),300)">Abrir en Google Calendar</a>
     <p class="dim" style="font-size:12.5px;margin-top:10px">El aviso lo da el calendario de tu teléfono, así que llega aunque la app esté cerrada.
       En Google Calendar la alarma es la que tengas por defecto: cámbiala a 1 hora o 30 minutos al guardar el evento.</p>
@@ -668,8 +802,8 @@ function pintarMapa(){
   setTimeout(()=>mapa.invalidateSize(),50);
   if(capa) capa.remove(); capa=L.layerGroup().addTo(mapa);
   l.forEach(r=>{ const m=L.circleMarker([r.lat,r.lon],{radius:8,color:'#0f1117',weight:2,fillColor:color(r),fillOpacity:.95});
-    m.bindPopup(()=>{ const [ic,tn]=tipo(r); return `<div class="mini"><b>${ic} ${tn}</b> · ${r.score??''} pts<div class="m2">${esc(bonitoDir(r.dir))}</div>
-      📅 ${fechaCorta(r)}<br>Avalúo ${M(r.aval)} · postura ${M(r.post)}<a class="sv" href="${streetView(r)}" target="_blank" rel="noopener">🚶 Street View</a><button onclick="abrir('${esc(r.id)}')">Ver ficha</button></div>`; });
+    m.bindPopup(()=>{ const [,tn]=tipo(r); return `<div class="mini"><b>${tn}</b>, puntaje ${r.score??'—'}<div class="m2">${esc(bonitoDir(r.dir))}</div>
+      ${fechaCorta(r)}<br>En total ${M(totalDe(r))} · oferta mínima ${M(r.post)}<a class="sv" href="${streetView(r)}" target="_blank" rel="noopener">Ver la calle</a><button onclick="abrir('${esc(r.id)}')">Ver ficha</button></div>`; });
     m._id=r.id; capa.addLayer(m); });
   if(S.mapaFoco){ const r=S.datos.find(x=>x.id===S.mapaFoco); S.mapaFoco=null;
     if(r&&r.lat!=null){ mapa.setView([r.lat,r.lon],16); capa.eachLayer(m=>{ if(m._id===r.id) m.openPopup(); }); return; } }
@@ -685,7 +819,7 @@ async function mapaMiUbicacion(){ try{ const p=await ubicar(); if(yo) yo.remove(
 /* ---------------- cerca de mí ---------------- */
 async function pintarCerca(){
   cabecera('Cerca de mí','Remates alrededor de donde estás');
-  if(!S.pos){ $('vista').innerHTML=`<div class="vacio"><div class="logo">📍</div><h2>¿Qué remates hay cerca?</h2>
+  if(!S.pos){ $('vista').innerHTML=`<div class="vacio"><div class="logo">${IC.pin}</div><h2>¿Qué remates hay cerca?</h2>
     <p>La app usa tu ubicación solo en este teléfono para ordenar los remates por distancia. No se envía a ningún lado.</p>
     <button class="btn" onclick="usarUbicacion()">Usar mi ubicación</button></div>`; return; }
   const precisa=r=>/^Exacta|1-2 cuadras|conjunto/i.test(r.prec||'');
@@ -701,9 +835,9 @@ async function usarUbicacion(){ try{ await ubicar(); pintarCerca(); }catch(e){ t
 /* ---------------- favoritos ---------------- */
 function pintarFavs(){
   const l=S.datos.filter(r=>S.favs[r.id]).sort((a,b)=>(fechaDe(a)||0)-(fechaDe(b)||0));
-  cabecera('Favoritos',l.length?`${l.length} guardados · ordenados por fecha`:'');
-  $('vista').innerHTML=l.length?`<div class="list">${l.map(r=>tarjeta(r)+(S.notas[r.id]?`<div class="muted" style="font-size:13px;margin:-4px 6px 4px">📝 ${esc(S.notas[r.id])}</div>`:'')).join('')}</div>`
-    :`<div class="vacio"><div class="logo">⭐</div><h2>Aún no tienes favoritos</h2><p>Toca la estrella ☆ de un remate para guardarlo aquí con tus notas y la lista de chequeo.</p></div>`; }
+  cabecera('Guardados',l.length?`${l.length} remates, por fecha`:'');
+  $('vista').innerHTML=l.length?`<div class="list">${l.map(r=>tarjeta(r)+(S.notas[r.id]?`<div class="muted" style="font-size:13px;margin:-4px 6px 4px">Nota: ${esc(S.notas[r.id])}</div>`:'')).join('')}</div>`
+    :`<div class="vacio"><div class="logo">${IC.fav}</div><h2>Aún no guardas ninguno</h2><p>Toca “Guardar” en un remate para guardarlo aquí con tus notas y la lista de chequeo.</p></div>`; }
 
 /* ---------------- ajustes ---------------- */
 function fechaHum(iso){ const d=new Date(iso); if(!iso||isNaN(d)) return String(iso||'').replace('T',' ');
@@ -717,29 +851,29 @@ function pintarAjustes(){
   <div class="sec"><h4>Mis archivos</h4><div class="box">
     ${ARCH.lista.length?ARCH.lista.map(e=>`<div class="opt arch ${e.id===ARCH.actual?'on':''}"><div><b>${esc(e.nombre)}</b>${e.id===ARCH.actual?' <span class="pill p-in">En uso</span>':''}
         <div class="muted">${e.n} remates · creado ${esc(fechaHum(e.generado))}</div></div>
-        <span class="acc">${e.id===ARCH.actual?'':`<button class="btn sm" onclick="ARCH.usar('${e.id}')">Abrir</button>`}<button class="btn sm sec" style="color:var(--ba)" aria-label="Borrar" onclick="ARCH.borrar('${e.id}')">🗑</button></span></div>`).join('')
+        <span class="acc">${e.id===ARCH.actual?'':`<button class="btn sm" onclick="ARCH.usar('${e.id}')">Abrir</button>`}<button class="btn sm sec" style="color:var(--ba)" aria-label="Borrar" onclick="ARCH.borrar('${e.id}')">Borrar</button></span></div>`).join('')
       :'<div class="opt"><div>Ningún archivo todavía<div class="muted">Ábrelo aquí o compártelo desde WhatsApp a Remates</div></div></div>'}
     <div class="opt"><div>Cargar archivo nuevo<div class="muted">Queda en la lista; tus favoritos y notas se conservan</div></div><button class="btn sm" onclick="$('archivo').click()">Abrir</button></div>
   </div></div>
   <div class="sec"><h4>Privacidad</h4><div class="box">
-    <div class="opt"><div>Dónde se guarda todo<div class="muted">Solo en este teléfono. Sin cuentas, sin servidor.</div></div><span>🔒</span></div>
+    <div class="opt"><div>Dónde se guarda todo<div class="muted">Solo en este teléfono. Sin cuentas, sin servidor.</div></div></div>
     <div class="opt"><div>Borrar todo<div class="muted">Remates, ${nf} favoritos y notas</div></div><button class="btn sm sec" style="color:var(--ba)" onclick="borrarTodo()">Borrar</button></div>
   </div></div>
   <div class="sec"><h4>Versión</h4><div class="box">
-    <div class="opt"><div>App versión ${APP_V}<div class="muted">Se actualiza sola al abrirla con internet</div></div><span>📱</span></div>
-    <div class="opt"><div>Datos en uso<div class="muted">${S.meta&&S.meta.generado?'Corrida del '+esc(fechaHum(S.meta.generado))+' · '+S.datos.length+' remates':'Ningún archivo cargado'}</div></div><span>🗂</span></div>
+    <div class="opt"><div>App versión ${APP_V}<div class="muted">Se actualiza sola al abrirla con internet</div></div></div>
+    <div class="opt"><div>Datos en uso<div class="muted">${S.meta&&S.meta.generado?'Corrida del '+esc(fechaHum(S.meta.generado))+' · '+S.datos.length+' remates':'Ningún archivo cargado'}</div></div></div>
   </div></div>
   <p class="dim" style="font-size:12px;margin-top:14px">El mapa usa imágenes de OpenStreetMap. La información viene de publicaciones judiciales y puede cambiar: confírmala siempre con el juzgado.</p>`; }
-const TEMAS=[['oscuro','Oscuro azul','Como el programa del PC',['#0f1117','#161b27','#3b82f6']],
+const TEMAS=[['cuadra','La cuadra','Claro, verde y con dibujos',['#C3E6F5','#0E5A47','#F6C445']],['oscuro','Oscuro azul','Como el programa del PC',['#0f1117','#161b27','#3b82f6']],
   ['claro','Claro profesional','Blanco y azul marino',['#f4f6fa','#ffffff','#1f4e79']],
   ['verde','Inmobiliario verde','Crema cálido y verde',['#f7f5f0','#ffffff','#1f7a55']],
   ['sol','Para el sol','Alto contraste, letra grande',['#ffffff','#000000','#0040c1']],
   ['auto','Automático','Oscuro de noche, claro de día',['#0f1117','#f4f6fa','#1f4e79']]];
-function temaGuardado(){ try{ return localStorage.getItem('remates-tema')||'oscuro'; }catch(e){ return 'oscuro'; } }
+function temaGuardado(){ try{ return localStorage.getItem('remates-tema')||'cuadra'; }catch(e){ return 'cuadra'; } }
 function ponerTema(k){ try{ localStorage.setItem('remates-tema',k); }catch(e){}
   const real=k==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'oscuro':'claro'):k;
   document.documentElement.setAttribute('data-tema',real);
-  const m=document.querySelector('meta[name=theme-color]'); if(m) m.content={claro:'#f4f6fa',verde:'#f7f5f0',sol:'#ffffff'}[real]||'#0f1117';
+  const m=document.querySelector('meta[name=theme-color]'); if(m) m.content={cuadra:'#C3E6F5',claro:'#f4f6fa',verde:'#f7f5f0',sol:'#ffffff'}[real]||'#0f1117';
   pintarAjustes(); }
 try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ if(temaGuardado()==='auto') ponerTema('auto'); }); }catch(e){}
 async function borrarTodo(){ if(!confirm('¿Borrar los remates, favoritos y notas de este teléfono? No se puede deshacer.')) return;
@@ -764,7 +898,7 @@ async function cargarArchivo(f){
     S.datos=ajustar(j.remates,j.version); S.meta={generado:j.generado,etiqueta:j.etiqueta,version:Math.max(2,j.version||1)};
     const nombre=(f.name&&!/^remates\.json$/i.test(f.name))?f.name.replace(/\.json$/i,''):'Remates '+String(j.generado||'').slice(0,16).replace('T',' ');
     const id=await ARCH.guardar(nombre,j.remates,S.meta);
-    toast(`${j.remates.length} remates cargados`); S.chip='todos'; S.ciudad=''; ir('lista');
+    toast(`${j.remates.length} remates cargados`); S.chip='todos'; S.casa=null; mirarCiudad(); ir('lista');
   }catch(err){ alert(err.message||'No se pudo leer el archivo'); } }
 $('archivo').addEventListener('change',e=>{ const f=e.target.files[0]; e.target.value=''; if(f) cargarArchivo(f); });
 
@@ -781,7 +915,7 @@ async function recibirCompartido(){
   const d=await DB.get('datos'); const p=await DB.get('personal');
   if(d&&Array.isArray(d.remates)){ S.datos=ajustar(d.remates,d.meta&&d.meta.version); S.meta=d.meta; }
   if(p){ S.favs=p.favs||{}; S.notas=p.notas||{}; S.chk=p.chk||{}; }
-  ir('lista');
+  mirarCiudad(); ir('lista');
   recibirCompartido();
   avisarVersion();
   if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('sw.js').catch(()=>{});
