@@ -265,6 +265,12 @@ nav.bottom button.on{color:var(--acTx)}
 .esc .montes{bottom:0;height:100%}.esc::after{content:'';position:absolute;left:0;right:0;bottom:0;height:20px;background:#ECE7DD}
 .esc .d{position:absolute;z-index:1;left:0;right:0;bottom:14px;height:168px}
 .esc small{position:absolute;z-index:2;right:12px;bottom:26px;background:#fff;color:#15231F;border-radius:6px;padding:3px 8px;font-size:12.5px}
+.vals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.vals>div{padding:11px 13px;border-radius:12px;background:var(--okBg);min-width:0}
+.vals>div.uno{grid-column:1/-1}
+.vals span{display:block;font-size:12.5px;color:var(--mu,#5b6b66);line-height:1.3}
+.vals b{display:block;font-size:21px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+.vals small{display:block;font-size:11.5px;color:var(--mu,#5b6b66);margin-top:2px;line-height:1.3}
 .totalc{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--okBg);color:var(--tx)}
 .totalc b{font-size:25px;font-weight:800;letter-spacing:-.03em}
 .cam{display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:14px}
@@ -455,7 +461,7 @@ const ARCH={lista:[],actual:null,
 
 function toast(t,ms){ const e=$('toast'); e.textContent=t; e.classList.remove('hidden'); clearTimeout(toast._t); toast._t=setTimeout(()=>e.classList.add('hidden'),ms||2600); }
 // Versión de la app: súbela junto con VERSION de sw.js en cada cambio. Avisa una vez cuando el teléfono recibe una nueva.
-const APP_V=18;
+const APP_V=19;
 function avisarVersion(){ let antes=null; try{ antes=localStorage.getItem('remates-app-v'); localStorage.setItem('remates-app-v',String(APP_V)); }catch(e){}
   if(antes&&antes!==String(APP_V)) setTimeout(()=>toast(`App actualizada a la versión ${APP_V}`,6000),800); }
 
@@ -623,6 +629,15 @@ function camino(r){ const f=fechaDe(r), dm=f?f.toLocaleDateString('es-CO',{day:'
     ${paso('#E4503A',larga+(r.hora?', '+esc(r.hora):f?', hora por confirmar':''),0,`${cuando(r)}. ${modOf(r)[1]}${r.modn?': '+esc(r.modn):''}.${r.ver?`<div style="color:${c};font-weight:700">${esc(r.ver)}</div><div class="muted" style="font-size:13px">${esc(r.verT||'')}</div>`:''}${hay?`<div>Oferta mínima: <b>${COP(r.post)}</b>, el ${r.postPct||70} % del avalúo de ${COP(r.aval)}.</div>`:''}`,!hay)}
     ${hay?paso('#7DBDB4','Si ganas, en los 5 días siguientes',resto,'El resto de tu oferta y el impuesto del remate, el 5 %.'):''}
     ${hay?paso('#F6C445','Para ponerlo a tu nombre',fin,`Honorarios y registro, valor estimado.${r.dPred?` Incluye ${COP(r.dPred)} de predial atrasado.`:' Averigua si debe predial o administración: no están incluidos.'}`,true):''}</div>`; }
+// Arriba de la ficha: los tres valores que mandan. El avalúo del remate es el que fijó el juzgado; el de la
+// propiedad es el catastral (o, si no hay, el valor de mercado estimado de la zona).
+function valores(r){ if(!r.aval&&!r.post) return `<div class="alerta y" style="margin-top:12px">⚠ El aviso no trae el avalúo: pídelo en el juzgado para saber cuánto necesitas</div>`;
+  const prop=r.avCat?[r.avCat,'Avalúo catastral de la propiedad',r.a444?'El del remate es el catastral + 50 %':'']:r.vm?[r.vm,'Valor de la propiedad (estimado de la zona)','Guía, no un avalúo']:null;
+  return `<div class="vals">
+    <div><span>Avalúo para el remate</span><b>${r.aval?COP(r.aval):'—'}</b><small>Lo fijó el juzgado</small></div>
+    <div><span>Postura mínima</span><b>${r.post?COP(r.post):'—'}</b><small>${r.post?`El ${r.postPct||70} % del avalúo`:'Pídela en el juzgado'}</small></div>
+    ${prop?`<div class="uno"><span>${prop[1]}</span><b>${COP(prop[0])}</b>${prop[2]?`<small>${prop[2]}</small>`:''}</div>`:`<div class="uno"><span>Avalúo de la propiedad</span><b>—</b><small>No hay avalúo catastral ni precio de la zona para este inmueble</small></div>`}
+  </div>`; }
 function abrir(id){ const r=S.datos.find(x=>x.id===id); if(!r) return; S.sel=id; const [ic,tn]=tipo(r); const rec=REC[r.rec]||['—','s-gr',''];
   const n=NIVEL[r.comp]; const al=alertaPrincipal(r); const fav=S.favs[r.id]; const ch=S.chk[r.id]||{};
   const dep=r.aval?Math.round(r.aval*0.4):null;
@@ -637,7 +652,7 @@ function abrir(id){ const r=S.datos.find(x=>x.id===id); if(!r) return; S.sel=id;
   ${r.aj?`<div class="dim" style="font-size:12px;margin-top:6px">⚠ Puntaje ${esc(r.aj)}</div>`:''}
   <h2 class="f-h1">${tn}${r.area?' de '+m2(r.area):''}</h2>
   <div class="f-dir">${esc(bonitoDir(r.dir))}${r.barrio?', '+esc(r.barrio):''} · ${esc(ciudad(r))}</div>
-  ${totalDe(r)?`<div class="totalc"><span>En total necesitas</span><b>${COP(totalDe(r))}</b></div>`:`<div class="alerta y" style="margin-top:12px">⚠ El aviso no trae el avalúo: pídelo en el juzgado para saber cuánto necesitas</div>`}
+  ${valores(r)}
   ${al?`<div class="alerta ${al[1]}" style="margin-top:12px">⚠ ${esc(al[0])}</div>`:''}
   ${r.alPub?`<div class="alerta" style="margin-top:8px">⚠ ${esc(r.alPub)}</div>`:''}
   ${r.alDir?`<div class="alerta y" style="margin-top:8px">⚠ ${esc(r.alDir)}</div>`:''}
@@ -649,6 +664,10 @@ function abrir(id){ const r=S.datos.find(x=>x.id===id); if(!r) return; S.sel=id;
   ${r.alAv?`<div class="alerta y" style="margin-top:8px">⚠ Avalúo frente al mercado: ${esc(r.alAv)}</div>`:''}
   ${r.fAnt?`<div class="alerta y" style="margin-top:8px">⚠ Remate reprogramado: antes era el ${esc(r.fAnt)}</div>`:''}
   ${r.dPred?`<div class="alerta y" style="margin-top:8px">⚠ ${esc(r.pEst||('Debe predial: '+COP(r.dPred)))}. Pregunta en el juzgado si se paga con el producto del remate.</div>`:''}
+  <div class="sec"><h4>Cuánto pagarías en total</h4><div class="box calc">
+    <label class="dim" for="oferta" style="font-size:12.5px">Tu oferta${r.post?' (empieza en la postura mínima; cámbiala)':''}</label>
+    <input id="oferta" inputmode="numeric" value="${r.post?Math.round(r.post).toLocaleString('es-CO'):''}" placeholder="Valor de tu oferta (ej. 100 millones)" oninput="calcular()">
+    <div class="res" id="calc-res"></div></div></div>
   ${camino(r)}
   <div class="acts">
     <a class="act" href="${llegar}" target="_blank" rel="noopener"><span class="i">${IC.carro}</span>Cómo llegar</a>
@@ -658,10 +677,6 @@ function abrir(id){ const r=S.datos.find(x=>x.id===id); if(!r) return; S.sel=id;
     <button class="act" onclick="verEnMapa('${esc(r.id)}')"><span class="i">${IC.mapa}</span>En el mapa</button>
   </div>
   ${r.aud?`<a class="btn" style="margin-top:10px" href="${esc(r.aud)}" target="_blank" rel="noopener">Entrar a la audiencia</a>`:''}
-
-  <div class="sec"><h4>¿Cuánto necesito si ofrezco…?</h4><div class="box calc">
-    <input id="oferta" inputmode="numeric" placeholder="Valor de tu oferta (ej. ${r.post?Math.round(r.post/1e6):100} millones)" oninput="calcular()">
-    <div class="res" id="calc-res"></div></div></div>
 
   <div class="sec"><h4>Inmueble</h4><div class="box">
     ${fila('Matrícula',r.mat?cp(r.mat)+(r.matFuente==='internet'?' <span class="dim">(de internet, sin confirmar)</span>':''):'')}
@@ -709,6 +724,7 @@ function abrir(id){ const r=S.datos.find(x=>x.id===id); if(!r) return; S.sel=id;
   
   </div>${(r.cat||[]).length?`<div class="dim" style="font-size:12.5px;margin:10px 0 4px">Catastro y predial</div><div class="box links">${r.cat.filter(x=>/^https:\/\//.test(x.u)).map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.t)}</a>${x.q?`<div class="dim" style="font-size:12px;margin:-2px 0 8px">Pega: ${cp(x.q)}</div>`:''}`).join('')}</div>`:''}</div>
   <p class="dim" style="font-size:12px;margin-top:16px">Fuente: ${esc(r.fuente)}${r.cod?' · código '+esc(r.cod):''}. Verifica siempre la información en el juzgado antes de ofertar.</p>`;
+  calcular();
   $('sheet').classList.add('on'); $('scrim').classList.add('on'); $('sheet').scrollTop=0; history.pushState({ficha:id},'');
 }
 function cerrar(){ $('scrim').classList.remove('on'); if($('sheet').classList.contains('on')){ $('sheet').classList.remove('on'); S.sel=null; if(S.vista==='lista') refrescarLista(); if(S.vista==='favs') pintarFavs(); } }
@@ -724,7 +740,7 @@ function calcular(){ const r=S.datos.find(x=>x.id===S.sel); const v=parseFloat(S
   const bajo=r.post&&oferta<r.post, vm=+r.vm||0, d=vm?(vm-total)/vm*100:null;
   el.innerHTML=`${bajo?`<div class="alerta">Es menos que la oferta mínima (${COP(r.post)}): el juzgado no la acepta.</div>`:''}
     <div class="fila"><span>Tu oferta</span><span>${COP(oferta)}</span></div><div class="fila"><span>Impuesto de remate (5 %)</span><span>${COP(imp)}</span></div>
-    <div class="fila"><span>Honorarios (~3 %)</span><span>${COP(hon)}</span></div><div class="fila"><span>Registro (~2 %)</span><span>${COP(reg)}</span></div>
+    <div class="fila"><span>Honorarios del abogado (~3 %)</span><span>${COP(hon)}</span></div><div class="fila"><span>Registro y boleta fiscal (~2 %)</span><span>${COP(reg)}</span></div>
     <div class="fila"><span>4x1000 <span class="dim">(de la oferta y el impuesto)</span></span><span>${COP(gmf)}</span></div>${pred?`<div class="fila"><span>Predial que debe${r.pAnios?' ('+r.pAnios+' años)':''}</span><span>${COP(pred)}</span></div>`:''}
     <div class="fila"><span><b>Pagarías en total</b></span><span><b>${COP(total)}</b></span></div>
     <div class="fila"><span>Para participar consignas antes</span><span>${COP(dep)}</span></div>
@@ -732,7 +748,7 @@ function calcular(){ const r=S.datos.find(x=>x.id===S.sel); const v=parseFloat(S
       <div class="dim" style="font-size:12.5px;margin-top:6px">${d>=0?`Pagas ${COP(total)} por algo que en la zona se ofrece en unos ${COP(vm)}.`:`Pagarías ${COP(-d*vm/100)} más que el precio estimado de la zona (${COP(vm)}).`}</div>
       <div class="alerta" style="color:var(--tx);background:var(--grBg,rgba(127,127,127,.12))"><b>Es una guía, no un avalúo.</b> El precio de mercado es un estimado de la zona${r.pm2N==='ciudad'?' (aquí, el promedio de toda la ciudad, que puede variar mucho por barrio)':''}, hecho con precios de oferta. Antes de ofertar, busca inmuebles parecidos vendidos o en venta cerca (mismo tipo, área, estrato y estado) y saca tu propio valor.</div>`
       :`<div class="alerta" style="color:var(--tx);background:var(--grBg,rgba(127,127,127,.12))">No hay precio de mercado estimado para este inmueble. Compara con ventas parecidas cerca para saber si vale la pena.</div>`}
-    <p class="dim" style="font-size:12px;margin-top:6px">Valores aproximados. No incluye administración ni servicios. El 4x1000 no se paga si consignas en efectivo o la cuenta está marcada como exenta.</p>`; }
+    <p class="dim" style="font-size:12px;margin-top:6px">El juzgado no cobra comisión por el remate: lo que cobra es el impuesto del 5 %. Honorarios y registro son aproximados. No incluye administración ni servicios. El 4x1000 no se paga si consignas en efectivo o la cuenta está marcada como exenta.</p>`; }
 
 function favorito(id,btn){ if(S.favs[id]) delete S.favs[id]; else S.favs[id]=Date.now(); guardarPersonal();
   if(btn){ btn.classList.toggle('on',!!S.favs[id]); } toast(S.favs[id]?'Guardado':'Quitado de guardados'); }
