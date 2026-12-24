@@ -27,15 +27,15 @@
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <style>
 /* Misma paleta que el programa del computador */
-:root{--bg:#0f1117;--card:#161b27;--card2:#121722;--bd:#232b3b;--bd2:#2d3748;--tx:#e2e8f0;--tx2:#cbd5e1;--mu:#94a3b8;--dim:#64748b;
-  --ac:#3b82f6;--ac2:#1e3a5f;--acTx:#bfdbfe;--ok:#4ade80;--okBg:#052e16;--wa:#fbbf24;--waBg:#2a1a05;--ba:#f87171;--baBg:#2a0a0a;
+:root{--bg:#0f1117;--card:#161b27;--card2:#121722;--bd:#232b3b;--bd2:#2d3748;--tx:#e2e8f0;--tx2:#cbd5e1;--mu:#94a3b8;--dim:#8391a7;
+  --ac:#2563eb;--ac2:#1e3a5f;--acTx:#bfdbfe;--ok:#4ade80;--okBg:#052e16;--wa:#fbbf24;--waBg:#2a1a05;--ba:#f87171;--baBg:#2a0a0a;
   --hdr:rgba(15,17,23,.94);--navbg:rgba(18,23,34,.97);--hover:#14213a;--inBg:#0c1d33;--inTx:#93c5fd;--grBg:#1b2130;--chipOnBd:#2b5486;
   --segBg:#0d1a12;--segBd:#173322;--segTx:var(--mu);--toastBg:#1e293b;--toastTx:var(--tx);--logo:linear-gradient(160deg,#1f4e79,#14304d);--sombra:none;--borde:1px;
   --nav:64px;--gut:16px;--ancho:560px;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg)}
 body{font-family:'DM Sans',system-ui,sans-serif;color:var(--tx);font-size:15px;line-height:1.4;overscroll-behavior-y:contain}
-a{color:#93c5fd;text-decoration:none}
+a{color:var(--inTx);text-decoration:none}
 button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:none;cursor:pointer}
 input,select,textarea{font-family:inherit;font-size:16px;color:var(--tx);background:var(--card2);border:1px solid var(--bd2);border-radius:12px;padding:11px 13px;width:100%;outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--ac)}
@@ -233,7 +233,7 @@ nav.bottom button.on{color:var(--acTx)}
 .cua h2{font-size:27px;line-height:1.1;font-weight:800;letter-spacing:-.03em;text-wrap:balance}
 .cua label{display:block;font-weight:600;margin-top:10px}
 .cua input[type=range]{display:block;width:100%;height:44px;padding:0;margin:0;border:0;background:none;accent-color:#E4503A}
-.cua .cb{margin:12px 0 0;z-index:3}.cua .cb>input{background:#fff;color:#15231F;border-color:#fff;border-radius:24px}
+.cua .cb{margin:12px 0 0;z-index:3}.cua .cb-lista{color:var(--tx)}.cua .cb>input{background:#fff;color:#15231F;border-color:#fff;border-radius:24px}
 .cua .cb>input::placeholder{color:#44544F}.cua .cb>svg,.cua .cb .x{color:#44544F}
 .calle{position:relative;z-index:1;overflow-x:auto;scrollbar-width:none;margin-top:14px;background:linear-gradient(transparent calc(100% - 78px),#ECE7DD calc(100% - 78px));-webkit-overflow-scrolling:touch}
 .calle::-webkit-scrollbar{display:none}
@@ -303,11 +303,11 @@ nav.bottom button.on{color:var(--acTx)}
 /* ---------- estilos: Ajustes → Estilo ---------- */
 .card,.kpi,.box,.act,.chip,.icon-btn,.search input,.cb input{box-shadow:var(--sombra)}
 .card,.kpi,.box,.chip,.act{border-width:var(--borde)}
-:root[data-tema="claro"]{--bg:#f4f6fa;--card:#fff;--card2:#fff;--bd:#e3e8ef;--bd2:#cfd7e3;--tx:#0f1b2d;--tx2:#334155;--mu:#5b6b80;--dim:#8494a7;
+:root[data-tema="claro"]{--bg:#f4f6fa;--card:#fff;--card2:#fff;--bd:#e3e8ef;--bd2:#cfd7e3;--tx:#0f1b2d;--tx2:#334155;--mu:#5b6b80;--dim:#66768a;
   --ac:#1f4e79;--ac2:#1f4e79;--acTx:#1f4e79;--ok:#15803d;--okBg:#dcfce7;--wa:#b45309;--waBg:#fef3c7;--ba:#b91c1c;--baBg:#fee2e2;
   --hdr:rgba(255,255,255,.95);--navbg:rgba(255,255,255,.97);--hover:#eef2f7;--inBg:#dbeafe;--inTx:#1e40af;--grBg:#eef2f7;--chipOnBd:#1f4e79;
   --segBg:#ecfdf3;--segBd:#bbf7d0;--segTx:#166534;--toastBg:#111827;--toastTx:#fff;--sombra:0 1px 2px rgba(16,24,40,.06);color-scheme:light}
-:root[data-tema="verde"]{--bg:#f7f5f0;--card:#fff;--card2:#fff;--bd:#e7e2d8;--bd2:#d6cfc1;--tx:#1f2a24;--tx2:#3d4a42;--mu:#6b766e;--dim:#8f988f;
+:root[data-tema="verde"]{--bg:#f7f5f0;--card:#fff;--card2:#fff;--bd:#e7e2d8;--bd2:#d6cfc1;--tx:#1f2a24;--tx2:#3d4a42;--mu:#6b766e;--dim:#6c776f;
   --ac:#1f7a55;--ac2:#1f7a55;--acTx:#1f7a55;--ok:#1f7a55;--okBg:#dff3e8;--wa:#a8590f;--waBg:#fdecd6;--ba:#b3261e;--baBg:#fbe3e0;
   --hdr:rgba(247,245,240,.95);--navbg:rgba(255,255,255,.97);--hover:#efece5;--inBg:#e3eefc;--inTx:#1e4fa0;--grBg:#efece5;--chipOnBd:#1f7a55;
   --segBg:#eaf6ef;--segBd:#c4e6d3;--segTx:#1f5c42;--toastBg:#1f2a24;--toastTx:#fff;--logo:linear-gradient(160deg,#2c9a6c,#1f7a55);
@@ -413,7 +413,7 @@ const S={datos:[],meta:null,vista:'lista',chip:'todos',ciudad:'',q:'',orden:'sco
 // la plata y la ciudad se recuerdan en este teléfono: casi siempre se busca donde uno vive
 try{ const g=JSON.parse(localStorage.getItem('remates-busco')||'{}'); if(FR_PASOS.includes(g.plata)) S.plata=g.plata; S.ciudad=g.ciudad||''; }catch(e){}
 const recordar=()=>{ try{ localStorage.setItem('remates-busco',JSON.stringify({plata:S.plata,ciudad:S.ciudad})); }catch(e){} };
-const mirarCiudad=()=>{ if(S.ciudad&&!S.datos.some(r=>ciudad(r)===S.ciudad&&!pasado(r))) S.ciudad=''; };
+const mirarCiudad=()=>{ if(S.ciudad&&!S.datos.some(r=>enLugar(r,S.ciudad)&&!pasado(r))) S.ciudad=''; };
 
 /* ---------------- guardar en el teléfono (IndexedDB; si no se puede, queda en memoria) ---------------- */
 const DB={db:null,
@@ -461,7 +461,7 @@ const ARCH={lista:[],actual:null,
 
 function toast(t,ms){ const e=$('toast'); e.textContent=t; e.classList.remove('hidden'); clearTimeout(toast._t); toast._t=setTimeout(()=>e.classList.add('hidden'),ms||2600); }
 // Versión de la app: súbela junto con VERSION de sw.js en cada cambio. Avisa una vez cuando el teléfono recibe una nueva.
-const APP_V=19;
+const APP_V=21;
 function avisarVersion(){ let antes=null; try{ antes=localStorage.getItem('remates-app-v'); localStorage.setItem('remates-app-v',String(APP_V)); }catch(e){}
   if(antes&&antes!==String(APP_V)) setTimeout(()=>toast(`App actualizada a la versión ${APP_V}`,6000),800); }
 
@@ -472,6 +472,12 @@ function cuando(r){ if(r.susp) return '<span class="urg">Suspendido</span>'; con
   if(d<0) return `<span class="dias pas">ya pasó (hace ${-d===1?'1 día':-d+' días'})</span>`;
   const t=d===0?'hoy':d===1?'mañana':'en '+d+' días'; return `<span class="dias ${d<=7?'urg':''}">${t}</span>`; }
 function fechaCorta(r){ const f=fechaDe(r); return f?f.toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric'}).replace('.',''):'Sin fecha'; }
+// Filtro por lugar: una ciudad o un departamento entero (el valor de un departamento va como 'dep:Antioquia')
+function depto(r){ const t=String(r.depto||'').replace(/,?\s*D\.?\s?C\.?$/i,'').trim(); if(!t) return ''; if(sinT(t).toUpperCase()==='BOGOTA') return 'Bogotá';
+  return t.toLowerCase().replace(/(^|\s)\S/g,c=>c.toUpperCase()).replace(/(?<=\s)(De|Del|La|Las|Los|Y|El)\b(?!$)/g,m=>m.toLowerCase()); }
+const esDep=v=>String(v||'').startsWith('dep:');
+const enLugar=(r,v)=>!v||(esDep(v)?depto(r)===v.slice(4):ciudad(r)===v);
+const lugarTxt=v=>esDep(v)?v.slice(4)+' (departamento)':v;
 function ciudad(r){ let c=String(r.muni||'').replace(/\s+D\.?\s?C\.?$/i,'').trim(); const k=sinT(c).toUpperCase(); if(ACENTOS[k]) return ACENTOS[k];
   return c.toLowerCase().replace(/(^|\s)\S/g,x=>x.toUpperCase()); }
 function tipo(r){ return TIPOS[String(r.tipo||'inmueble').toLowerCase()]||TIPOS.inmueble; }
@@ -502,7 +508,7 @@ function cumple(r,c){ const d=dias(r);
 // Los remates cuya fecha ya pasó no salen en la lista ni en el mapa (solo en "Ya pasaron" y en Guardados)
 const pasado=r=>{ const d=dias(r); return d!==null&&d<0; };
 function filtrar(lista,chip){ const q=sinT(S.q).trim(); const c=chip||S.chip;
-  return lista.filter(r=>cumple(r,c)&&(c==='pasados'||!pasado(r))&&(!S.ciudad||ciudad(r)===S.ciudad)
+  return lista.filter(r=>cumple(r,c)&&(c==='pasados'||!pasado(r))&&enLugar(r,S.ciudad)
     &&(!q||sinT([r.tit,r.dir,r.barrio,r.muni,r.juz,r.mat,r.rad,r.cod].join(' ')).includes(q))); }
 function ordenar(l){ const k=S.orden; const v=r=>k==='score'?-(r.score||0):k==='fecha'?(fechaDe(r)||new Date(2999,0)).getTime():k==='barato'?(totalDe(r)||r.aval||9e15):k==='desc'?-(r.desc||-999):0;
   return l.slice().sort((a,b)=>v(a)-v(b)); }
@@ -537,20 +543,21 @@ function chipsHTML(base){ return `<div class="chips">${CHIPS.map(([k,t])=>{const
   return `<button class="chip ${S.chip===k?'on':''}" onclick="S.chip='${k}';S.limite=40;refrescarLista()">${t}<b>${n}</b></button>`;}).join('')}</div>`; }
 
 function ciudadHTML(){
-  return `<div class="cb">${IC.pin}<input id="cb" autocomplete="off" spellcheck="false" placeholder="Todas las ciudades · escribe…" value="${esc(S.ciudad)}"
+  return `<div class="cb">${IC.pin}<input id="cb" autocomplete="off" spellcheck="false" placeholder="Ciudad o departamento · escribe…" value="${esc(lugarTxt(S.ciudad))}"
     oninput="cbAbrir()" onfocus="this.select();cbAbrir(true)" onblur="setTimeout(cbCerrar,180)" onkeydown="if(event.key==='Enter'){event.preventDefault();cbElegir(cbAbrir.vis[0]);}">
     ${S.ciudad?`<button class="x" onclick="cbElegir('')" aria-label="Quitar ciudad">✕</button>`:''}<div class="cb-lista hidden" id="cb-l"></div></div>`;
 }
-function cbAbrir(todo){ const q=todo?'':sinT($('cb').value).trim(); const cuenta={};
-  S.datos.forEach(r=>{const c=ciudad(r); if(c) cuenta[c]=(cuenta[c]||0)+1;});
-  let ops=Object.keys(cuenta).filter(c=>!q||sinT(c).includes(q)).sort((a,b)=>q?(sinT(a).indexOf(q)-sinT(b).indexOf(q))||a.localeCompare(b,'es'):cuenta[b]-cuenta[a]);
+function cbAbrir(todo){ const q=todo?'':sinT($('cb').value).trim(); const cuenta={}, nombre={};
+  S.datos.forEach(r=>{const c=ciudad(r), d=depto(r); if(c) cuenta[c]=(cuenta[c]||0)+1; if(d&&!(d==='Bogotá')) cuenta['dep:'+d]=(cuenta['dep:'+d]||0)+1;});
+  Object.keys(cuenta).forEach(k=>nombre[k]=esDep(k)?k.slice(4)+' · todo el departamento':k);
+  let ops=Object.keys(cuenta).filter(c=>!q||sinT(nombre[c]).includes(q)).sort((a,b)=>q?(sinT(nombre[a]).indexOf(q)-sinT(nombre[b]).indexOf(q))||nombre[a].localeCompare(nombre[b],'es'):(esDep(b)-esDep(a))||cuenta[b]-cuenta[a]);
   cbAbrir.vis=ops; const l=$('cb-l');
-  l.innerHTML=(q?'':`<div class="cb-op" onmousedown="event.preventDefault()" onclick="cbElegir('')"><span>Todas las ciudades</span><small>${S.datos.length}</small></div>`)+
-    (ops.length?ops.slice(0,60).map(c=>{const i=sinT(c).indexOf(q); const t=q&&i>=0?esc(c.slice(0,i))+'<b>'+esc(c.slice(i,i+q.length))+'</b>'+esc(c.slice(i+q.length)):esc(c);
+  l.innerHTML=(q?'':`<div class="cb-op" onmousedown="event.preventDefault()" onclick="cbElegir('')"><span>Todo el país</span><small>${S.datos.length}</small></div>`)+
+    (ops.length?ops.slice(0,80).map(c=>{const nm=nombre[c], i=sinT(nm).indexOf(q); const t=q&&i>=0?esc(nm.slice(0,i))+'<b>'+esc(nm.slice(i,i+q.length))+'</b>'+esc(nm.slice(i+q.length)):esc(nm);
       return `<div class="cb-op" onmousedown="event.preventDefault()" onclick="cbElegir(${JSON.stringify(c).replace(/"/g,'&quot;')})"><span>${t}</span><small>${cuenta[c]}</small></div>`;}).join('')
-      :'<div class="cb-op dim">No hay remates en esa ciudad</div>');
+      :'<div class="cb-op dim">No hay remates en ese lugar</div>');
   l.classList.remove('hidden'); }
-function cbCerrar(){ const l=$('cb-l'); if(l) l.classList.add('hidden'); const i=$('cb'); if(i&&i.value!==S.ciudad) i.value=S.ciudad; }
+function cbCerrar(){ const l=$('cb-l'); if(l) l.classList.add('hidden'); const i=$('cb'); if(i&&i.value!==lugarTxt(S.ciudad)) i.value=lugarTxt(S.ciudad); }
 function cbElegir(c){ if(c===undefined) return; S.ciudad=c||''; S.casa=null; S.limite=40; recordar(); $('cb')&&$('cb').blur(); if(S.vista==='mapa') pintarMapa(); else { pintarLista(); window.scrollTo(0,0); } }
 
 const MODAL={VIRTUAL:['','Virtual','p-in'],PRESENCIAL:['','Presencial','p-wa'],MIXTA:['','Mixta','p-in'],'':['','Virtual o presencial: sin confirmar','']};
@@ -580,13 +587,13 @@ function cuadraHTML(){ return `<section class="cua">${MONTES}<div class="cua-c">
     <div class="calle" id="calle-c"><div id="calle"></div></div></section><div class="cua-s" id="cua-s"></div>`; }
 function ponerPlata(e){ S.plata=FR_PASOS[+e.value]; e.setAttribute('aria-valuetext',S.plata+' millones'); pintarCalle(); }
 function elegirCasa(id){ S.casa=id; pintarCalle(); }
-function pintarCalle(centrar){ if(!$('calle')) return; const {n,van,mejor}=calleDe(); const donde=S.ciudad?' en '+esc(S.ciudad):'';
+function pintarCalle(centrar){ if(!$('calle')) return; const {n,van,mejor}=calleDe(); const donde=S.ciudad?' en '+esc(lugarTxt(S.ciudad)):'';
   const sp=van.length?0:filtrar(S.datos).filter(r=>!r.susp).length;
   $('cua-t').innerHTML=sp?`${sp===1?'Hay un remate':'Hay '+sp+' remates'}${donde}, sin precio en el aviso`:`Con $${S.plata.toLocaleString('es-CO')} millones ${n?`te alcanza para ${n===1?'un remate':n+' remates'}`:'aún no te alcanza ninguno'}${donde}`;
   let s=van.find(r=>r.id===S.casa)||mejor||van[0];
   $('calle').innerHTML=van.length?van.map(r=>{ const t=totalDe(r), ok=alcanza(r); return `<button class="fren ${ok?'':'no'} ${r===s?'on':''}" onclick="elegirCasa('${esc(r.id)}')" aria-pressed="${r===s}" aria-label="${esc(tipo(r)[1]+' en '+ciudad(r))}, ${M(t)}">
       <div class="d">${frente(r.tipo,r.id)}</div><div class="p"><b>${ok?M(t):'Faltan '+M(Math.max(1e6,t-S.plata*1e6))}</b><span>${esc(ciudad(r))}</span></div></button>`; }).join('')
-    :`<div class="cua-nada">${sp?'Míralo en la lista de abajo y pide el avalúo en el juzgado.':S.ciudad?`No hay remates con precio en ${esc(S.ciudad)} con estos filtros. Prueba otra ciudad o mira los que hay <b>Cerca</b>.`:'No hay remates con precio con estos filtros.'}</div>`;
+    :`<div class="cua-nada">${sp?'Míralo en la lista de abajo y pide el avalúo en el juzgado.':S.ciudad?`No hay remates con precio en ${esc(lugarTxt(S.ciudad))} con estos filtros. Prueba otro lugar o mira los que hay <b>Cerca</b>.`:'No hay remates con precio con estos filtros.'}</div>`;
   if(!s){ $('cua-s').innerHTML=''; return; }
   const al=alertaPrincipal(s), fav=S.favs[s.id];
   $('cua-s').innerHTML=`<h3>${tipo(s)[1]}${s.area?' de '+m2(s.area):''} en ${esc(ciudad(s))}</h3><div class="muted">${esc(bonitoDir(s.dir))}</div>
@@ -816,7 +823,7 @@ let mapa=null, capa=null, yo=null;
 function color(r){ return r.rec==='[COMPRAR]'?'#4ade80':r.rec==='[COMPRAR-DD]'?'#fbbf24':r.rec==='[INVESTIGAR]'?'#60a5fa':'#94a3b8'; }
 function pintarMapa(){
   const l=filtrar(S.datos).filter(r=>r.lat!=null);
-  cabecera('Mapa',`${l.length} remates con ubicación${S.ciudad?' en '+S.ciudad:''}`);
+  cabecera('Mapa',`${l.length} remates con ubicación${S.ciudad?' en '+lugarTxt(S.ciudad):''}`);
   $('vista').innerHTML=`<div style="position:relative;z-index:6">${ciudadHTML()}</div>`;
   if(!window.L){ $('mapa').innerHTML='<div class="vacio"><p>El mapa necesita internet para cargar.</p></div>'; return; }
   if(!mapa){ mapa=L.map('mapa',{zoomControl:false,attributionControl:true}).setView([4.6,-74.1],6);
