@@ -723,7 +723,7 @@ function abrir(id){ const r=S.datos.find(x=>x.id===id); if(!r) return; S.sel=id;
   <div class="sec"><h4>Mis notas</h4><textarea rows="3" placeholder="Ej.: fui a verlo, buena zona, portería 24 h…" oninput="nota('${esc(r.id)}',this.value)">${esc(S.notas[r.id]||'')}</textarea></div>
 
   <div class="sec"><h4>Documentos y enlaces</h4><div class="box links">
-    ${[[r.aviso,'Aviso de remate'],[r.auto,'Último auto del juzgado'],[r.video,'Video del inmueble'],[r.expDig,'Expediente digital'],
+    ${[[r.aviso,r.dianN?(r.dianN==='DIAN'?'Remate en la DIAN (lista oficial)':`Remate ${esc(r.dianN)} en la DIAN`):'Aviso de remate'],[r.auto,'Último auto del juzgado'],[r.video,'Video del inmueble'],[r.expDig,'Expediente digital'],
        [r.rad?'https://consultaprocesos.ramajudicial.gov.co/Procesos/NumeroRadicacion':'','Consulta de procesos (pega el radicado)'],
        [r.mat?'https://publicacionesprocesales.ramajudicial.gov.co/web/publicaciones-procesales/search?q='+encodeURIComponent('"'+String(r.mat).split(',')[0].trim()+'"'):'','Buscar la matrícula en la Rama Judicial'],
        [`https://www.google.com/maps/search/?api=1&query=${ub}`,'Google Maps'],[calle,'Street View (ver la calle)']]
