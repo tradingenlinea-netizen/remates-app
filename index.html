@@ -461,7 +461,7 @@ const ARCH={lista:[],actual:null,
 
 function toast(t,ms){ const e=$('toast'); e.textContent=t; e.classList.remove('hidden'); clearTimeout(toast._t); toast._t=setTimeout(()=>e.classList.add('hidden'),ms||2600); }
 // Versión de la app: súbela junto con VERSION de sw.js en cada cambio. Avisa una vez cuando el teléfono recibe una nueva.
-const APP_V=21;
+const APP_V=22;
 function avisarVersion(){ let antes=null; try{ antes=localStorage.getItem('remates-app-v'); localStorage.setItem('remates-app-v',String(APP_V)); }catch(e){}
   if(antes&&antes!==String(APP_V)) setTimeout(()=>toast(`App actualizada a la versión ${APP_V}`,6000),800); }
 
@@ -696,13 +696,15 @@ function abrir(id){ const r=S.datos.find(x=>x.id===id); if(!r) return; S.sel=id;
     ${fila('Área del terreno',r.aTer?m2(r.aTer):'')}${fila('Conjunto',r.conj||r.phU?esc(r.conj||'')+(r.phU?` <span class="dim">· ${r.phU} unidades</span>`:''):'')}${fila('Área',r.area?m2(r.area)+(r.areaF?` <span class="dim">(${esc(r.areaF)})</span>`:''):'')}
     ${fila('Garaje / depósito',esc(r.acc))}${fila('Año de construcción',esc(r.anio))}${fila('CHIP',r.chip?cp(r.chip):'')}
     ${fila('Avalúo por m²',r.am2?COP(r.am2):'')}
-    ${fila('Precio del m² en la zona',r.pm2?COP(r.pm2)+`<div class="dim" style="font-size:11.5px">${r.pm2N==='barrio'?'del barrio':r.pm2N==='estrato'?'según el estrato':r.pm2N==='ciudad'?'promedio de toda la ciudad (puede variar mucho por barrio)':''}${r.pm2F?' · '+esc(r.pm2F):''}</div>`:'')}
+    ${fila('Precio del m² en la zona',r.pm2?COP(r.pm2)+`<div class="dim" style="font-size:11.5px">Precio estimado · ${r.pm2N==='cercanas'?'con los inmuebles a menos de 500 m'+(r.pm2R&&r.pm2R[0]?` (la mitad entre ${COP(r.pm2R[0])} y ${COP(r.pm2R[1])})`:''):r.pm2N==='barrio'?'del barrio':r.pm2N==='estrato'?'según el estrato, en toda la ciudad':r.pm2N==='ciudad'?'promedio de toda la ciudad (puede variar mucho por barrio)':''}${r.pm2F?' · '+esc(r.pm2F):''}</div>`:'')}
+    ${fila('Ventas reales cerca',r.vCer?esc(r.vCer)+'<div class="dim" style="font-size:11.5px">Sin área: sirven para comparar el avalúo, no dan precio por m².</div>':'')}
     ${fila('Valor de mercado estimado',r.vm?COP(r.vm)+(r.area&&r.pm2?` <span class="dim">(${m2(r.area)} × ${COP(r.pm2)})</span>`:''):'')}
     ${fila('Descuento vs mercado',r.desc!=null?Math.round(r.desc)+' %':'')}${fila('Ubicación en el mapa',esc(r.prec))}
   </div></div>
 
-  <div class="sec"><h4>Juzgado y proceso</h4><div class="box">
-    ${fila('Juzgado',esc(r.juz))}${fila('Radicado',cp(r.rad))}${fila('Correo',r.mailJuz?`<a href="mailto:${esc(r.mailJuz)}">${esc(r.mailJuz)}</a>`:'')}
+  <div class="sec"><h4>${r.dianN?'Entidad y proceso':'Juzgado y proceso'}</h4>
+    ${r.dianNota?`<div class="alerta y" style="margin-bottom:8px"><b>Expediente de la DIAN.</b> ${esc(r.dianNota)}</div>`:''}<div class="box">
+    ${fila(r.dianN?'Entidad':'Juzgado',esc(r.juz))}${fila('Radicado',cp(r.rad))}${fila('Correo',r.mailJuz?`<a href="mailto:${esc(r.mailJuz)}">${esc(r.mailJuz)}</a>`:'')}
     ${fila('Proceso',esc(PROC[r.proc]||''))}${fila('Intentos de remate',r.intentos?esc(r.intentos):'')}${fila('Estado en la Rama Judicial',esc(r.estado&&r.estado!=='SIN_RADICADO'?r.estado.toLowerCase().replace(/_/g,' '):''))}
     ${fila('Etapa',esc(r.etapa))}${fila('Remates desiertos antes',r.desiertos?esc(r.desiertos)+' <span class="dim">(menos competencia)</span>':'')}
     ${fila('Días sin actuaciones',r.dsa!=null&&r.dsa!==''?esc(r.dsa)+(r.dsa>365?' <span style="color:var(--wa)">⚠ proceso quieto</span>':''):'')}
@@ -753,7 +755,7 @@ function calcular(){ const r=S.datos.find(x=>x.id===S.sel); const v=parseFloat(S
     <div class="fila"><span>Para participar consignas antes</span><span>${COP(dep)}</span></div>
     ${vm?`<div class="totalc" style="margin-top:12px"><span>Descuento frente al precio de mercado, con todo pagado</span><b style="color:${d>=30?'var(--ok)':d>=15?'var(--wa)':'var(--ba)'}">${d>=0?Math.round(d)+' %':'Sin descuento'}</b></div>
       <div class="dim" style="font-size:12.5px;margin-top:6px">${d>=0?`Pagas ${COP(total)} por algo que en la zona se ofrece en unos ${COP(vm)}.`:`Pagarías ${COP(-d*vm/100)} más que el precio estimado de la zona (${COP(vm)}).`}</div>
-      <div class="alerta" style="color:var(--tx);background:var(--grBg,rgba(127,127,127,.12))"><b>Es una guía, no un avalúo.</b> El precio de mercado es un estimado de la zona${r.pm2N==='ciudad'?' (aquí, el promedio de toda la ciudad, que puede variar mucho por barrio)':''}, hecho con precios de oferta. Antes de ofertar, busca inmuebles parecidos vendidos o en venta cerca (mismo tipo, área, estrato y estado) y saca tu propio valor.</div>`
+      <div class="alerta" style="color:var(--tx);background:var(--grBg,rgba(127,127,127,.12))"><b>Precio estimado, no un avalúo.</b> ${r.pm2N==='cercanas'?'Se calculó con los inmuebles a menos de 500 m':r.pm2N==='ciudad'?'Se calculó con el promedio de toda la ciudad, que puede variar mucho por barrio':r.pm2N==='estrato'?'Se calculó con el estrato, en toda la ciudad':'Es un estimado de la zona'}, con precios de oferta. Lo mejor es que hagas tu propio análisis de la zona: busca inmuebles parecidos vendidos o en venta cerca (mismo tipo, área, estrato y estado) y saca tu propio valor.</div>`
       :`<div class="alerta" style="color:var(--tx);background:var(--grBg,rgba(127,127,127,.12))">No hay precio de mercado estimado para este inmueble. Compara con ventas parecidas cerca para saber si vale la pena.</div>`}
     <p class="dim" style="font-size:12px;margin-top:6px">El juzgado no cobra comisión por el remate: lo que cobra es el impuesto del 5 %. Honorarios y registro son aproximados. No incluye administración ni servicios. El 4x1000 no se paga si consignas en efectivo o la cuenta está marcada como exenta.</p>`; }
 
